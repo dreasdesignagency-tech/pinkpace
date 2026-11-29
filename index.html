@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Picnic Pink Pace</title>
-<meta name="description" content="Domingo, 6 de dezembro, às 16h. Picnic com comida, kit exclusivo e roda de conversa com a nutricionista Carolina Padilha e a psicóloga Luiza Rafaela. 50 vagas, inscrições até 29/11.">
+<meta name="description" content="Domingo, 6 de dezembro, às 16h. Picnic com comida, kit exclusivo e roda de conversa com a nutricionista Carolina Padilha e a psicóloga Luiza Rafaela. 50 vagas, inscrições abertas.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pink Pace">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://pinkpace.vercel.app/">
 <meta property="og:title" content="Picnic Pink Pace · 06/12, 16h">
-<meta property="og:description" content="Comida, kit exclusivo e roda de conversa com a nutricionista Carolina Padilha e a psicóloga Luiza Rafaela. 50 vagas, inscrições até 29/11.">
+<meta property="og:description" content="Comida, kit exclusivo e roda de conversa com a nutricionista Carolina Padilha e a psicóloga Luiza Rafaela. 50 vagas, inscrições abertas.">
 <meta property="og:image" content="https://pinkpace.vercel.app/og.jpg">
 <meta property="og:image:secure_url" content="https://pinkpace.vercel.app/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -155,7 +155,7 @@
       </div>
       <div class="fact">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 8v10" stroke-dasharray="2 2"/></svg>
-        <div><div class="k">Vagas</div><div class="v">50 vagas<small>inscrições até 29 de novembro</small></div></div>
+        <div><div class="k">Vagas</div><div class="v">50 vagas<small>inscrições abertas</small></div></div>
       </div>
       <div class="fact">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="3"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M14 20a5 5 0 0 1 7.5-4.3"/></svg>
@@ -168,7 +168,7 @@
 <main class="wrap">
   <section class="card" id="form-card">
     <h2>Garanta sua vaga</h2>
-    <p class="sub">São 50 vagas, com inscrições até 29 de novembro. Preencha os dados abaixo e em seguida você vai direto pro pagamento de R$ 60.</p>
+    <p class="sub">São 50 vagas. Preencha os dados abaixo e em seguida você vai direto pro pagamento de R$ 60.</p>
     <p class="vagas" id="vagas" hidden></p>
     <form id="f" novalidate>
       <label>Nome completo
@@ -275,11 +275,7 @@
   var SUPABASE_URL = 'https://ovlwxtmyfkylkpbajlln.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_1y0ikHnF_QMuyDxKDmMfmQ_layrCNa9';
 
-  // Inscrições aceitas até o fim do dia 29/11 (horário de Brasília).
-  var PRAZO = new Date('2026-11-30T00:00:00-03:00');
-
-  function encerrar(motivo) {
-    if (motivo === 'prazo') document.getElementById('closed-text').textContent = 'O prazo de inscrição do Picnic Pink Pace terminou em 29 de novembro.';
+  function encerrar() {
     form.hidden = true; done.hidden = true;
     document.getElementById('vagas').hidden = true;
     document.getElementById('closed').hidden = false;
@@ -317,7 +313,6 @@
         });
         if (r.ok) return 'saved';
         var body = await r.text().catch(function () { return ''; });
-        if (body.indexOf('inscricoes_prazo_encerrado') >= 0) return 'prazo';
         return body.indexOf('inscricoes_esgotadas') >= 0 ? 'full' : 'error';
       } catch (e) { return 'error'; } finally { clearTimeout(t); }
     }
@@ -335,7 +330,6 @@
     var d = { nome: val('nome'), whats: val('whats'), grupo: grupo(), restricao: val('restricao'), pergunta: val('pergunta') };
     btn.disabled = true; btn.textContent = 'Enviando...';
     var how = await save(d);
-    if (how === 'prazo') { encerrar('prazo'); document.getElementById('closed').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (how === 'full') { encerrar(); document.getElementById('closed').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (how === 'error') {
       btn.disabled = false; btn.textContent = 'Quero participar';
@@ -350,7 +344,7 @@
     done.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  if (Date.now() >= PRAZO.getTime()) encerrar('prazo'); else vagas();
+  vagas();
 
   if (window.claude && window.claude.use) {
     claude.use('db').then(function (r) { db = r; }).catch(function () {});

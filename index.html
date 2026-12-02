@@ -117,7 +117,6 @@
   .done, .closed { display: grid; gap: 14px; text-align: left; }
   .closed .big { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--pink); margin: 0; }
   .closed p { margin: 0; }
-  .vagas { display: inline-block; margin: -10px 0 22px; padding: 6px 14px; border-radius: 999px; background: var(--pink-light); color: #4a1033; font-weight: 700; font-size: 14px; }
   .done .big { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--pink); margin: 0; }
   .done p { margin: 0; }
 
@@ -169,7 +168,6 @@
   <section class="card" id="form-card">
     <h2>Garanta sua vaga</h2>
     <p class="sub">São 50 vagas, com inscrições até quinta-feira, 3 de dezembro. Preencha os dados abaixo e em seguida você vai direto pro pagamento de R$ 60.</p>
-    <p class="vagas" id="vagas" hidden></p>
     <form id="f" novalidate>
       <label>Nome completo
         <input id="nome" name="nome" type="text" maxlength="120" autocomplete="name" required placeholder="Digite seu nome">
@@ -281,7 +279,6 @@
   function encerrar(motivo) {
     if (motivo === 'prazo') document.getElementById('closed-text').textContent = 'O prazo de inscrição do Picnic Pink Pace terminou na quinta-feira, 3 de dezembro.';
     form.hidden = true; done.hidden = true;
-    document.getElementById('vagas').hidden = true;
     document.getElementById('closed').hidden = false;
     document.querySelector('#form-card > h2').hidden = true;
     document.querySelector('#form-card > .sub').hidden = true;
@@ -298,10 +295,7 @@
       if (!r.ok) return;
       var n = Number(await r.json());
       if (!(n >= 0)) return;
-      if (n === 0) { encerrar(); return; }
-      var v = document.getElementById('vagas');
-      v.textContent = n === 1 ? 'Resta 1 vaga' : 'Restam ' + n + ' vagas';
-      v.hidden = false;
+      if (n === 0) encerrar();
     } catch (e) {}
   }
 

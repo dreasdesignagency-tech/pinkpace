@@ -1,6 +1,6 @@
 # Picnic Pink Pace
 
-Página de inscrição do picnic da Pink Pace (06/12, 16h).
+Página de inscrição do picnic da Pink Pace (24/01/2027, 16h).
 
 Site no ar: https://pinkpace.vercel.app (publicado pelo Vercel a cada envio na branch main).
 

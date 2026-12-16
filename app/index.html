@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf6f9">
+<title>Pink Pace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+  :root {
+    --bg: #fdf6f9;
+    --card: #ffffff;
+    --ink: #2b0b1d;
+    --muted: #6f5563;
+    --soft: #f8eaf1;
+    --line: #f1e3ea;
+    --pink: #ff4b93;
+    --pink-2: #ff6fae;
+    --pink-dark: #e8327c;
+    --green: #17a463;
+    --green-bg: #dff6ea;
+    --shadow: 0 10px 30px -18px rgba(150, 30, 90, 0.35);
+    --font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); }
+  body { font-family: var(--font); color: var(--ink); min-height: 100vh; }
+  button, input { font: inherit; color: inherit; }
+  button { border: 0; background: none; cursor: pointer; }
+
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 22px 20px calc(120px + env(safe-area-inset-bottom)); position: relative; }
+  .screen { display: none; animation: in .25s ease; }
+  .screen.on { display: block; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* Cabeçalho */
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .hello { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #ffc1dc, #ff7fb5); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 16px; flex-shrink: 0; overflow: hidden; }
+  .hello small { display: block; font-size: 13px; color: var(--muted); }
+  .hello b { font-size: 17px; font-weight: 800; }
+  .bell { width: 46px; height: 46px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow); display: grid; place-items: center; position: relative; }
+  .bell .dot { position: absolute; top: 6px; right: 7px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--pink); color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; border: 2px solid var(--bg); }
+
+  .h1 { font-size: 27px; font-weight: 800; letter-spacing: -0.02em; }
+  .h1 + p { font-size: 14px; color: var(--muted); margin: 2px 0 20px; }
+  .label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 4px 10px; }
+
+  /* Card rosa */
+  .hero { position: relative; overflow: hidden; border-radius: 28px; padding: 24px 20px 20px; color: #fff;
+    background: radial-gradient(120% 90% at 10% 0%, #ffb3d2 0%, rgba(255,179,210,0) 55%), linear-gradient(160deg, #ff6aa9 0%, #ff4b93 55%, #ff3d88 100%);
+    box-shadow: 0 22px 40px -20px rgba(255, 60, 140, .7); margin-bottom: 18px; }
+  .hero .m { font-size: 14px; opacity: .92; }
+  .hero .v { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0 2px; }
+  .hero .d { font-size: 13px; opacity: .92; }
+  .hero .row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .tag-late { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,.22); font-size: 12px; font-weight: 700; margin-top: 26px; }
+  .tag-ok { background: rgba(255,255,255,.28); }
+  .hero .btn { display: block; width: 100%; margin-top: 22px; padding: 16px; border-radius: 999px; background: #fff; color: var(--pink-dark); font-weight: 800; font-size: 16px; box-shadow: 0 8px 18px -10px rgba(120, 0, 60, .5); }
+
+  .card { background: var(--card); border-radius: 24px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 18px; }
+  .card-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .card-h h3 { font-size: 16px; font-weight: 800; }
+  .link { color: var(--pink-dark); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mini { background: var(--soft); border-radius: 18px; padding: 12px; }
+  .mini small { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; color: var(--muted); text-transform: uppercase; }
+  .mini b { display: block; font-size: 14px; font-weight: 800; margin-top: 6px; }
+
+  /* Agenda */
+  .cal { background: var(--card); border-radius: 28px; padding: 18px 16px 14px; box-shadow: var(--shadow); margin-bottom: 26px; }
+  .cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .cal-h b { font-size: 16px; font-weight: 800; }
+  .round { width: 36px; height: 36px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
+  .grid7 { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; row-gap: 6px; }
+  .grid7 .wd { font-size: 11px; color: var(--muted); font-weight: 600; padding-bottom: 6px; }
+  .day { height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 14px; font-weight: 600; position: relative; }
+  .day.today { background: #ffe1ee; color: var(--pink-dark); font-weight: 800; }
+  .day.ev::after { content: ""; position: absolute; bottom: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--pink); }
+  .day.sel { background: var(--pink); color: #fff; }
+  .day.sel::after { background: #fff; }
+  .sub-h { font-size: 15px; font-weight: 800; margin: 0 4px 12px; }
+  .empty { background: #f8e8f0; border-radius: 20px; padding: 18px; text-align: center; color: var(--muted); font-size: 14px; }
+  .event { display: flex; gap: 14px; align-items: center; background: var(--card); border-radius: 20px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 10px; }
+  .event .date { width: 54px; height: 58px; border-radius: 16px; background: #ffe1ee; color: var(--pink-dark); display: grid; place-content: center; text-align: center; flex-shrink: 0; }
+  .event .date b { font-size: 20px; font-weight: 800; line-height: 1; }
+  .event .date span { font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .event h4 { font-size: 15px; font-weight: 800; }
+  .event p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .chip { display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--soft); color: var(--pink-dark); }
+
+  /* Comunidade */
+  .head-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .plus { width: 44px; height: 44px; border-radius: 50%; background: var(--pink); color: #fff; display: grid; place-items: center; box-shadow: 0 10px 20px -8px rgba(255, 60, 140, .8); }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: #f8e8f0; border-radius: 999px; padding: 4px; margin-bottom: 16px; }
+  .seg button { padding: 9px 6px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .seg button.on { background: linear-gradient(90deg, #ff5d9d, #ff4b93); color: #fff; box-shadow: 0 8px 16px -10px rgba(255, 60, 140, .9); }
+  .seg.light button.on { background: #fff; color: var(--pink-dark); box-shadow: 0 4px 10px -6px rgba(150, 30, 90, .4); }
+  .post { background: var(--card); border-radius: 22px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .post-h { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .post-h .avatar { width: 38px; height: 38px; font-size: 13px; }
+  .post-h b { font-size: 14px; font-weight: 800; display: block; }
+  .post-h small { font-size: 12px; color: var(--muted); }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat { background: var(--soft); border-radius: 12px; padding: 8px 11px; font-size: 12px; color: var(--muted); }
+  .stat b { display: block; color: var(--ink); font-size: 15px; font-weight: 800; }
+  .post p { font-size: 14px; line-height: 1.5; margin-top: 10px; }
+  .cheer { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--pink-dark); padding: 7px 12px; border-radius: 999px; background: var(--soft); }
+  .cheer.on { background: var(--pink); color: #fff; }
+
+  /* Pagamentos */
+  .pay { display: flex; justify-content: space-between; align-items: center; background: var(--card); border-radius: 22px; padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 10px; }
+  .pay small { font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .pay b { display: block; font-size: 18px; font-weight: 800; margin: 2px 0; }
+  .pay p { font-size: 12.5px; color: var(--muted); }
+  .st { display: inline-flex; align-items: center; gap: 4px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .st.ok { background: var(--green-bg); color: var(--green); }
+  .st.late { background: #ffe1ea; color: #e0335f; }
+
+  /* Perfil */
+  .profile { text-align: center; background: var(--card); border-radius: 28px; padding: 24px 16px 18px; box-shadow: var(--shadow); margin-bottom: 22px; }
+  .pic { position: relative; width: 92px; height: 92px; margin: 0 auto 12px; }
+  .pic .avatar { width: 92px; height: 92px; border-radius: 26px; font-size: 30px; border: 3px solid #ffd0e3; }
+  .pic .cam { position: absolute; right: -6px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: var(--shadow); color: var(--pink); }
+  .profile b { font-size: 18px; font-weight: 800; }
+  .profile p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .profile small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 4px 7px; }
+  .field input { width: 100%; padding: 15px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; font-size: 15px; outline: none; }
+  .field input:focus { border-color: var(--pink-2); }
+  .field input[readonly] { background: #faf6f8; color: var(--muted); }
+  .btn-main { width: 100%; padding: 17px; border-radius: 22px; background: linear-gradient(90deg, #ff4b93, #ff6fae); color: #fff; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 14px 26px -14px rgba(255, 60, 140, .9); margin-top: 6px; }
+  .btn-soft { width: 100%; padding: 16px; border-radius: 22px; background: #f8e8f0; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+
+  /* Navegação */
+  .nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); width: min(440px, calc(100% - 32px)); background: #fff; border-radius: 30px; box-shadow: 0 16px 40px -18px rgba(150, 30, 90, .45); display: grid; grid-template-columns: repeat(5, 1fr); padding: 12px 6px 10px; z-index: 10; }
+  .nav button { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: #6b5562; }
+  .nav .ic { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; transition: background .2s; }
+  .nav button.on { color: var(--pink-dark); }
+  .nav button.on .ic { background: linear-gradient(160deg, #ff6aa9, #ff4b93); color: #fff; box-shadow: 0 8px 16px -8px rgba(255, 60, 140, .9); }
+
+  /* Entrar */
+  body.fora .nav { display: none; }
+  body.fora .app { padding-bottom: 40px; }
+  .login-hero { text-align: center; padding: 34px 0 26px; }
+  .login-hero .mk { width: 74px; height: 74px; border-radius: 24px; margin: 0 auto 16px; display: grid; place-items: center; background: linear-gradient(160deg, #ff6aa9, #ff4b93); box-shadow: 0 18px 34px -16px rgba(255, 60, 140, .9); }
+  .login-hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+  .login-hero p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .msg { min-height: 20px; font-size: 13px; color: #d6245f; text-align: center; margin: 8px 0 0; }
+  .msg.ok { color: var(--green); }
+  .linkbtn { display: block; margin: 16px auto 0; color: var(--pink-dark); font-weight: 700; font-size: 14px; }
+  .notice { background: var(--card); border-radius: 24px; padding: 22px; box-shadow: var(--shadow); text-align: center; margin-top: 30px; }
+  .notice h2 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .notice p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .loading { text-align: center; color: var(--muted); padding: 60px 0; font-size: 14px; }
+
+  /* Botão de presença no evento */
+  .event { justify-content: space-between; }
+  .event .info { flex: 1; min-width: 0; }
+  .go { flex-shrink: 0; padding: 8px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: var(--pink); color: #fff; }
+  .go.in { background: var(--green-bg); color: var(--green); }
+  .go:disabled { background: var(--soft); color: var(--muted); }
+
+  /* Folha de baixo (registrar treino) */
+  .sheet-bg { position: fixed; inset: 0; background: rgba(43, 11, 29, .35); display: none; align-items: flex-end; justify-content: center; z-index: 30; }
+  .sheet-bg.on { display: flex; }
+  .sheet { background: var(--bg); width: 100%; max-width: 480px; border-radius: 28px 28px 0 0; padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); animation: up .25s ease; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet h3 { font-size: 20px; font-weight: 800; margin-bottom: 16px; }
+  .sheet .duo { gap: 12px; }
+  .field textarea { width: 100%; padding: 14px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 15px; outline: none; resize: none; }
+  .del-t { margin-left: 8px; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+  .toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0; transition: .25s; pointer-events: none; z-index: 20; }
+  .toast.on { opacity: 1; transform: translateX(-50%); }
+  svg { display: block; }
+</style>
+</head>
+<body class="fora">
+<div class="app">
+
+  <!-- CARREGANDO / AVISO DE CONFIGURAÇÃO -->
+  <section class="screen on" id="carregando"><p class="loading">Carregando…</p></section>
+  <section class="screen" id="sem-banco">
+    <div class="notice">
+      <h2>O app ainda está sendo preparado</h2>
+      <p>As tabelas do app ainda não foram criadas no banco. A organização precisa rodar o arquivo <b>supabase/app_pinkpace.sql</b> no Supabase.</p>
+      <button class="linkbtn" id="tentar">Tentar de novo</button>
+    </div>
+  </section>
+
+  <!-- ENTRAR / CRIAR CONTA -->
+  <section class="screen" id="entrar">
+    <div class="login-hero">
+      <div class="mk"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4.5" r="2"/><path d="m7 21 3-6 3 2 1 4M10 15l1-5 4 3 3-1M8 9l3-1"/></svg></div>
+      <h1>Pink Pace</h1>
+      <p id="login-sub">Entre pra ver sua agenda e mensalidade</p>
+    </div>
+    <div class="seg light" id="seg-login"><button class="on" data-m="entrar" type="button">Entrar</button><button data-m="criar" type="button">Criar conta</button></div>
+    <form id="form-login" novalidate>
+      <div class="field" data-so="criar" hidden><label for="l-nome">Nome completo</label><input id="l-nome" autocomplete="name"></div>
+      <div class="field" data-so="criar" hidden><label for="l-tel">Telefone / WhatsApp</label><input id="l-tel" inputmode="tel" autocomplete="tel"></div>
+      <div class="field"><label for="l-email">E-mail</label><input id="l-email" type="email" autocomplete="email" inputmode="email"></div>
+      <div class="field"><label for="l-senha">Senha</label><input id="l-senha" type="password" autocomplete="current-password"></div>
+      <button class="btn-main" id="btn-login" type="submit">Entrar</button>
+      <p class="msg" id="login-msg" role="status"></p>
+      <button class="linkbtn" type="button" id="esqueci">Esqueci minha senha</button>
+    </form>
+  </section>
+
+  <!-- HOME -->
+  <section class="screen" id="home">
+    <div class="top">
+      <div class="hello">
+        <div class="avatar" data-avatar></div>
+        <div><small id="saudacao">Boa tarde,</small><b><span data-first></span> 💗</b></div>
+      </div>
+      <button class="bell" aria-label="Notificações" data-go="grupo" data-tab="avisos">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="dot">1</span>
+      </button>
+    </div>
+
+    <p class="label">Sua mensalidade</p>
+    <div class="hero">
+      <div class="row">
+        <div>
+          <p class="m" id="h-mes"></p>
+          <p class="v" id="h-valor"></p>
+          <p class="d" id="h-venc"></p>
+        </div>
+        <span class="tag-late" id="h-status"></span>
+      </div>
+      <button class="btn" data-pay>Pagar Mensalidade</button>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Resumo financeiro</h3><button class="link" data-go="pagar">Ver histórico <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      <div class="duo">
+        <div class="mini"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Último pagamento</small><b id="r-ultimo"></b></div>
+        <div class="mini"><small><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Próximo vencimento</small><b id="r-prox"></b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Próximo encontro</h3><button class="link" data-go="agenda">Agenda <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      <div id="home-next"></div>
+    </div>
+  </section>
+
+  <!-- AGENDA -->
+  <section class="screen" id="agenda">
+    <h1 class="h1">Agenda</h1>
+    <p>Corridas, encontros e eventos especiais</p>
+    <div class="cal">
+      <div class="cal-h">
+        <button class="round" id="prev" aria-label="Mês anterior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <b id="cal-title"></b>
+        <button class="round" id="next" aria-label="Próximo mês"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+      <div class="grid7" id="cal"></div>
+    </div>
+    <h2 class="sub-h" id="ev-title">Próximos eventos</h2>
+    <div id="ev-list"></div>
+  </section>
+
+  <!-- GRUPO -->
+  <section class="screen" id="grupo">
+    <div class="head-row">
+      <div><h1 class="h1">Comunidade</h1><p style="font-size:14px;color:var(--muted);margin:2px 0 20px">Treinos, avisos e energia do grupo</p></div>
+      <button class="plus" aria-label="Registrar treino" id="add-treino"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="seg" id="seg-grupo"><button class="on" data-t="treinos">Histórico de treinos</button><button data-t="avisos">Avisos</button></div>
+    <div id="grupo-list"></div>
+  </section>
+
+  <!-- PAGAR -->
+  <section class="screen" id="pagar">
+    <h1 class="h1">Mensalidades</h1>
+    <p>Pague e acompanhe seu histórico</p>
+    <div class="hero">
+      <p class="m">Mensalidade atual</p>
+      <p class="v" id="p-valor"></p>
+      <p class="d" id="p-venc"></p>
+      <button class="btn" data-pay>Pagar agora</button>
+    </div>
+    <div class="seg light" id="seg-pay"><button class="on" data-f="todos">Todos</button><button data-f="pago">Pagos</button><button data-f="pendente">Pendentes</button></div>
+    <div id="pay-list"></div>
+  </section>
+
+  <!-- PERFIL -->
+  <section class="screen" id="perfil">
+    <h1 class="h1">Meu perfil</h1>
+    <p>Mantenha seus dados atualizados</p>
+    <div class="profile">
+      <div class="pic"><div class="avatar" data-avatar></div><span class="cam"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></span></div>
+      <b data-name></b>
+      <p data-email></p>
+      <small>Foto de perfil de até 5MB</small>
+    </div>
+    <form id="form-perfil">
+      <div class="field"><label for="f-nome">Nome completo</label><input id="f-nome"></div>
+      <div class="field"><label for="f-tel">Telefone / WhatsApp</label><input id="f-tel" inputmode="tel"></div>
+      <div class="field"><label for="f-foto">URL da foto (opcional)</label><input id="f-foto" placeholder="https://"></div>
+      <div class="field"><label for="f-email">E-mail (somente leitura)</label><input id="f-email" readonly></div>
+      <button class="btn-main" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Salvar alterações</button>
+      <button class="btn-soft" type="button" id="sair"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Sair</button>
+    </form>
+  </section>
+</div>
+
+<nav class="nav" id="nav">
+  <button class="on" data-go="home"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>Home</button>
+  <button data-go="agenda"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>Agenda</button>
+  <button data-go="grupo"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Grupo</button>
+  <button data-go="pagar"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>Pagar</button>
+  <button data-go="perfil"><span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<div class="sheet-bg" id="sheet-bg">
+  <form class="sheet" id="form-treino">
+    <h3>Registrar treino 🏃‍♀️</h3>
+    <div class="duo">
+      <div class="field"><label for="t-km">Distância (km)</label><input id="t-km" inputmode="decimal" placeholder="5,0"></div>
+      <div class="field"><label for="t-min">Tempo (minutos)</label><input id="t-min" inputmode="numeric" placeholder="32"></div>
+    </div>
+    <div class="field"><label for="t-txt">Como foi? (opcional)</label><textarea id="t-txt" rows="3" maxlength="500"></textarea></div>
+    <button class="btn-main" type="submit">Publicar no grupo</button>
+    <button class="btn-soft" type="button" id="t-cancel">Cancelar</button>
+    <p class="msg" id="t-msg"></p>
+  </form>
+</div>
+
+<script src="../shared/supabase.js"></script>
+
+<script>
+  // Dados de exemplo, usados só com ?demo no endereço.
+  var EXEMPLO = {
+    usuaria: { id: 'demo', nome: 'Andreas Paim', email: 'aluna@pinkpace.com.br', tel: '55 99999-0000', foto: '' },
+    pagamentos: [
+      { id: 1, referencia: '2026-11-01', valor: 80, status: 'pendente', vencimento: '2026-12-09', link: '' },
+      { id: 2, referencia: '2026-07-01', valor: 80, status: 'paga', vencimento: '2026-08-10', pagoEm: '2026-08-20' }
+    ],
+    eventos: [
+      { id: 1, data: '2026-12-19', titulo: 'Treino no Parque', hora: '07h00', local: 'Parque da Cidade', tipo: 'Corrida', vagas: 25, inscritas: 18, eu: false },
+      { id: 2, data: '2026-12-21', titulo: 'Longão de domingo', hora: '06h30', local: 'Orla', tipo: 'Corrida', vagas: 30, inscritas: 11, eu: true },
+      { id: 3, data: '2027-01-24', titulo: 'Picnic Pink Pace', hora: '16h00', local: 'A confirmar', tipo: 'Evento especial', vagas: 50, inscritas: 49, eu: false }
+    ],
+    treinos: [
+      { id: 1, minha: false, quem: 'Carolina P.', criado: new Date(Date.now() - 3 * 3600e3).toISOString(), km: 6.2, minutos: 39, texto: 'Treino leve no parque. Bora, meninas! 💗', aplausos: 8, aplaudi: false },
+      { id: 2, minha: false, quem: 'Luiza R.', criado: new Date(Date.now() - 26 * 3600e3).toISOString(), km: 10, minutos: 62, texto: 'Primeiro 10 km do ano!', aplausos: 21, aplaudi: false }
+    ],
+    avisos: [{ titulo: 'Inscrições do Picnic abertas', texto: 'O Picnic Pink Pace foi remarcado para 24/01. Garanta sua vaga!', criado: new Date(Date.now() - 2 * 864e5).toISOString() }]
+  };
+  var DADOS = null;
+
+  var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  var MES3 = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  function $(id) { return document.getElementById(id); }
+  function d(s) { var p = String(s).slice(0, 10).split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function longa(s) { var x = d(s); return String(x.getDate()).padStart(2, '0') + ' de ' + MES3[x.getMonth()] + '. de ' + x.getFullYear(); }
+  function mesRef(s) { var x = d(s); return MESES[x.getMonth()] + ' de ' + x.getFullYear(); }
+  function brl(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function iniciais(n) { return String(n || '?').split(' ').filter(Boolean).slice(0, 2).map(function (x) { return x[0]; }).join('').toUpperCase(); }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('on'); }, 2400); }
+  function avatarHTML(nome, foto) { return foto ? '<img src="' + esc(foto) + '" alt="" style="width:100%;height:100%;object-fit:cover">' : esc(iniciais(nome)); }
+  function hojeISO() { var t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+  function tempo(min) { var h = Math.floor(min / 60), m = min % 60; return h ? h + 'h' + String(m).padStart(2, '0') : m + ' min'; }
+  function pace(km, min) { var s = Math.round(min * 60 / km); return Math.floor(s / 60) + '\'' + String(s % 60).padStart(2, '0') + '"'; }
+  function quando(iso) {
+    var x = new Date(iso), diff = (Date.now() - x) / 1000, hm = x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    if (diff < 3600) return 'agora há pouco';
+    if (x.toDateString() === new Date().toDateString()) return 'hoje, ' + hm;
+    if (x.toDateString() === new Date(Date.now() - 864e5).toDateString()) return 'ontem, ' + hm;
+    return x.getDate() + ' de ' + MES3[x.getMonth()] + ', ' + hm;
+  }
+  function falha(e) {
+    if (e && e.code === 'sem_sessao') { mostrarLogin('Sua sessão expirou. Entre de novo.'); return; }
+    if (e && e.code === 'sem_banco') { ir('sem-banco'); return; }
+    toast('Não deu certo agora. Confira sua internet.');
+  }
+
+  // ---------- Carregar do Supabase ----------
+  async function carregar() {
+    if (PP.demo) { DADOS = JSON.parse(JSON.stringify(EXEMPLO)); render(); ir('home'); return; }
+    if (!PP.sessao) { mostrarLogin(''); return; }
+    ir('carregando');
+    try {
+      var uid = PP.sessao.id, desde = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+      var r = await Promise.all([
+        PP.api('GET', '/rest/v1/perfis?id=eq.' + uid + '&select=*'),
+        PP.api('GET', '/rest/v1/mensalidades?select=*&order=referencia.desc&limit=24'),
+        PP.api('GET', '/rest/v1/eventos?select=*&data=gte.' + desde + '&order=data.asc&limit=100'),
+        PP.api('GET', '/rest/v1/inscricoes_evento?select=evento_id'),
+        PP.rpc('inscritas_eventos'),
+        PP.api('GET', '/rest/v1/treinos?select=*,aplausos(aluna_id)&order=criado_em.desc&limit=50'),
+        PP.api('GET', '/rest/v1/avisos?select=*&order=criado_em.desc&limit=30')
+      ]);
+      var p = r[0][0] || { nome: '', email: PP.sessao.email };
+      var minhas = {}; r[3].forEach(function (i) { minhas[i.evento_id] = 1; });
+      var lot = {}; (r[4] || []).forEach(function (l) { lot[l.evento_id] = l.total; });
+      DADOS = {
+        usuaria: { id: uid, nome: p.nome || (p.email || '').split('@')[0], email: p.email || PP.sessao.email, tel: p.telefone || '', foto: p.foto_url || '' },
+        pagamentos: r[1].map(function (m) { return { id: m.id, referencia: m.referencia, valor: +m.valor, status: m.status, vencimento: m.vencimento, pagoEm: m.pago_em, link: m.link_pagamento }; }),
+        eventos: r[2].map(function (e) { return { id: e.id, data: e.data, titulo: e.titulo, hora: e.hora || '', local: e.local || '', tipo: e.tipo, vagas: e.vagas, inscritas: lot[e.id] || 0, eu: !!minhas[e.id] }; }),
+        treinos: r[5].map(function (t) {
+          var ap = t.aplausos || [];
+          return { id: t.id, minha: t.aluna_id === uid, quem: t.autora || 'Aluna', criado: t.criado_em, km: +t.km, minutos: t.minutos, texto: t.texto, aplausos: ap.length, aplaudi: ap.some(function (a) { return a.aluna_id === uid; }) };
+        }),
+        avisos: r[6].map(function (a) { return { titulo: a.titulo, texto: a.texto, criado: a.criado_em }; })
+      };
+      render();
+      ir(telaAtual && telaAtual !== 'carregando' && telaAtual !== 'entrar' && telaAtual !== 'sem-banco' ? telaAtual : 'home');
+    } catch (e) { falha(e); }
+  }
+
+  // Mensalidade em destaque: a pendente mais antiga; se não tiver, a última paga.
+  function atual() {
+    var pend = DADOS.pagamentos.filter(function (p) { return p.status !== 'paga'; }).sort(function (a, b) { return a.vencimento < b.vencimento ? -1 : 1; });
+    return pend[0] || DADOS.pagamentos[0] || null;
+  }
+
+  // ---------- Desenhar ----------
+  function render() {
+    var u = DADOS.usuaria, m = atual(), hoje = hojeISO();
+    var h = new Date().getHours();
+    $('saudacao').textContent = (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + ',';
+    document.querySelectorAll('[data-first]').forEach(function (el) { el.textContent = u.nome.split(' ')[0]; });
+    document.querySelectorAll('[data-name]').forEach(function (el) { el.textContent = u.nome; });
+    document.querySelectorAll('[data-email]').forEach(function (el) { el.textContent = u.email; });
+    document.querySelectorAll('[data-avatar]').forEach(function (el) { el.innerHTML = avatarHTML(u.nome, u.foto); });
+
+    var st = $('h-status'), heroBtns = document.querySelectorAll('[data-pay]');
+    if (m) {
+      var paga = m.status === 'paga', atras = !paga && m.vencimento < hoje;
+      $('h-mes').textContent = mesRef(m.referencia);
+      $('h-valor').textContent = brl(m.valor);
+      $('h-venc').textContent = paga ? 'Paga em ' + longa(m.pagoEm || m.vencimento) : 'Vence em ' + longa(m.vencimento);
+      st.hidden = false;
+      st.innerHTML = atras
+        ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>Em atraso'
+        : paga ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Paga' : 'Em aberto';
+      st.classList.toggle('tag-ok', !atras);
+      $('p-valor').textContent = brl(m.valor);
+      $('p-venc').textContent = $('h-venc').textContent;
+      heroBtns.forEach(function (b) { b.hidden = paga; });
+    } else {
+      $('h-mes').textContent = 'Nenhuma cobrança';
+      $('h-valor').textContent = 'Tudo certo 💗';
+      $('h-venc').textContent = 'Quando sair a próxima mensalidade, ela aparece aqui.';
+      st.hidden = true;
+      $('p-valor').textContent = '—'; $('p-venc').textContent = 'Nenhuma mensalidade em aberto.';
+      heroBtns.forEach(function (b) { b.hidden = true; });
+    }
+
+    var pagas = DADOS.pagamentos.filter(function (p) { return p.status === 'paga'; });
+    var abertas = DADOS.pagamentos.filter(function (p) { return p.status !== 'paga'; }).sort(function (a, b) { return a.vencimento < b.vencimento ? -1 : 1; });
+    $('r-ultimo').textContent = pagas[0] ? longa(pagas[0].pagoEm || pagas[0].vencimento) : '—';
+    $('r-prox').textContent = abertas[0] ? longa(abertas[0].vencimento) : '—';
+
+    var prox = proximos()[0];
+    $('home-next').innerHTML = prox ? eventoHTML(prox).replace('class="event"', 'class="event" style="box-shadow:none;padding:0;margin:0"') : '<div class="empty">Nenhum evento agendado.</div>';
+
+    $('f-nome').value = u.nome; $('f-tel').value = u.tel; $('f-foto').value = u.foto; $('f-email').value = u.email;
+    renderCal(); renderPay(); renderGrupo();
+  }
+
+  function proximos() { var h = hojeISO(); return DADOS.eventos.filter(function (e) { return e.data >= h; }).sort(function (a, b) { return a.data < b.data ? -1 : 1; }); }
+  function eventoHTML(e) {
+    var x = d(e.data), cheio = e.vagas && e.inscritas >= e.vagas && !e.eu, passou = e.data < hojeISO();
+    var resta = e.vagas ? Math.max(e.vagas - e.inscritas, 0) : null;
+    var btn = passou ? '' : '<button class="go' + (e.eu ? ' in' : '') + '" data-ev="' + e.id + '"' + (cheio ? ' disabled' : '') + '>' + (e.eu ? 'Vou ✓' : cheio ? 'Lotado' : 'Quero ir') + '</button>';
+    return '<div class="event"><div class="date"><b>' + x.getDate() + '</b><span>' + MES3[x.getMonth()] + '</span></div><div class="info"><h4>' + esc(e.titulo) + '</h4><p>' + esc([e.hora, e.local].filter(Boolean).join(' · ')) + '</p><span class="chip">' + esc(e.tipo) + '</span>' +
+      (resta !== null && resta <= 5 && !passou ? ' <span class="chip">' + (resta ? 'últimas vagas' : 'lotado') + '</span>' : '') + '</div>' + btn + '</div>';
+  }
+
+  // Calendário
+  var calRef = new Date(); calRef.setDate(1); var diaSel = null;
+  function renderCal() {
+    var y = calRef.getFullYear(), mo = calRef.getMonth();
+    $('cal-title').textContent = MESES[mo][0].toUpperCase() + MESES[mo].slice(1) + ' De ' + y;
+    var html = ['D','S','T','Q','Q','S','S'].map(function (w) { return '<div class="wd">' + w + '</div>'; }).join('');
+    var first = new Date(y, mo, 1).getDay(), total = new Date(y, mo + 1, 0).getDate(), hoje = hojeISO();
+    var comEvento = {}; DADOS.eventos.forEach(function (e) { comEvento[e.data] = 1; });
+    for (var i = 0; i < first; i++) html += '<div></div>';
+    for (var dd = 1; dd <= total; dd++) {
+      var iso = y + '-' + String(mo + 1).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+      html += '<button class="day' + (iso === hoje ? ' today' : '') + (comEvento[iso] ? ' ev' : '') + (iso === diaSel ? ' sel' : '') + '" data-d="' + iso + '">' + dd + '</button>';
+    }
+    $('cal').innerHTML = html;
+    var lista = diaSel ? DADOS.eventos.filter(function (e) { return e.data === diaSel; }) : proximos();
+    $('ev-title').textContent = diaSel ? 'Eventos em ' + longa(diaSel) : 'Próximos eventos';
+    $('ev-list').innerHTML = lista.length ? lista.map(eventoHTML).join('') : '<div class="empty">Nenhum evento agendado.</div>';
+  }
+  $('cal').addEventListener('click', function (e) { var b = e.target.closest('[data-d]'); if (!b) return; diaSel = diaSel === b.dataset.d ? null : b.dataset.d; renderCal(); });
+  $('prev').onclick = function () { calRef.setMonth(calRef.getMonth() - 1); diaSel = null; renderCal(); };
+  $('next').onclick = function () { calRef.setMonth(calRef.getMonth() + 1); diaSel = null; renderCal(); };
+
+  // Inscrever / sair de um evento
+  document.addEventListener('click', async function (ev) {
+    var b = ev.target.closest('[data-ev]'); if (!b) return;
+    var e = DADOS.eventos.filter(function (x) { return String(x.id) === b.dataset.ev; })[0]; if (!e) return;
+    b.disabled = true;
+    try {
+      if (!PP.demo) {
+        if (e.eu) await PP.api('DELETE', '/rest/v1/inscricoes_evento?evento_id=eq.' + e.id + '&aluna_id=eq.' + DADOS.usuaria.id);
+        else await PP.api('POST', '/rest/v1/inscricoes_evento', { evento_id: e.id }, { Prefer: 'return=minimal' });
+      }
+      e.eu = !e.eu; e.inscritas += e.eu ? 1 : -1;
+      toast(e.eu ? 'Presença confirmada em ' + e.titulo + ' 💗' : 'Você saiu de ' + e.titulo);
+      render();
+    } catch (err) { b.disabled = false; falha(err); }
+  });
+
+  // Pagamentos
+  var filtroPay = 'todos';
+  function renderPay() {
+    var hoje = hojeISO();
+    var l = DADOS.pagamentos.filter(function (p) { return filtroPay === 'todos' || (filtroPay === 'pago' ? p.status === 'paga' : p.status !== 'paga'); });
+    $('pay-list').innerHTML = l.length ? l.map(function (p) {
+      var ok = p.status === 'paga', atras = !ok && p.vencimento < hoje;
+      return '<div class="pay"><div><small>' + esc(mesRef(p.referencia)) + '</small><b>' + brl(p.valor) + '</b><p>' + (ok ? 'Pago em ' + longa(p.pagoEm || p.vencimento) : 'Vence em ' + longa(p.vencimento)) + '</p></div>' +
+        (ok ? '<span class="st ok"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>Pago</span>' : '<span class="st late">' + (atras ? 'Em atraso' : 'Pendente') + '</span>') + '</div>';
+    }).join('') : '<div class="empty">Nada por aqui.</div>';
+  }
+  $('seg-pay').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    filtroPay = b.dataset.f; renderPay();
+  });
+  document.querySelectorAll('[data-pay]').forEach(function (b) {
+    b.onclick = function () {
+      var m = atual();
+      if (m && m.link) { window.open(m.link, '_blank', 'noopener'); return; }
+      toast('O link de pagamento ainda não foi enviado. Fale com a organização.');
+    };
+  });
+
+  // Comunidade
+  var abaGrupo = 'treinos';
+  function renderGrupo() {
+    var el = $('grupo-list');
+    if (abaGrupo === 'treinos') {
+      el.innerHTML = DADOS.treinos.length ? DADOS.treinos.map(function (t) {
+        return '<div class="post"><div class="post-h"><div class="avatar">' + esc(iniciais(t.quem)) + '</div><div><b>' + esc(t.quem) + '</b><small>' + esc(quando(t.criado)) + '</small></div></div>' +
+          '<div class="stats"><div class="stat"><b>' + String(t.km).replace('.', ',') + ' km</b>distância</div><div class="stat"><b>' + tempo(t.minutos) + '</b>tempo</div><div class="stat"><b>' + pace(t.km, t.minutos) + '</b>pace</div></div>' +
+          (t.texto ? '<p>' + esc(t.texto) + '</p>' : '') +
+          '<button class="cheer' + (t.aplaudi ? ' on' : '') + '" data-cheer="' + t.id + '">👏 ' + t.aplausos + '</button>' +
+          (t.minha ? '<button class="del-t" data-del="' + t.id + '">Apagar</button>' : '') + '</div>';
+      }).join('') : '<div class="empty">Nenhum treino registrado ainda. Seja a primeira! 🏃‍♀️</div>';
+    } else {
+      el.innerHTML = DADOS.avisos.length ? DADOS.avisos.map(function (a) {
+        return '<div class="post"><div class="post-h"><div class="avatar" style="background:linear-gradient(135deg,#ff6aa9,#ff4b93)">PP</div><div><b>' + esc(a.titulo) + '</b><small>' + esc(quando(a.criado)) + '</small></div></div><p style="margin-top:0;white-space:pre-line">' + esc(a.texto) + '</p></div>';
+      }).join('') : '<div class="empty">Nenhum aviso por enquanto.</div>';
+    }
+    var dot = document.querySelector('.bell .dot'); if (dot) { dot.textContent = DADOS.avisos.length; dot.hidden = !DADOS.avisos.length; }
+  }
+  function abrirAba(t) { abaGrupo = t; document.querySelectorAll('#seg-grupo button').forEach(function (x) { x.classList.toggle('on', x.dataset.t === t); }); renderGrupo(); }
+  $('seg-grupo').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) abrirAba(b.dataset.t); });
+  $('grupo-list').addEventListener('click', async function (e) {
+    var c = e.target.closest('[data-cheer]'), del = e.target.closest('[data-del]');
+    if (c) {
+      var t = DADOS.treinos.filter(function (x) { return String(x.id) === c.dataset.cheer; })[0]; if (!t) return;
+      var antes = t.aplaudi; t.aplaudi = !antes; t.aplausos += t.aplaudi ? 1 : -1; renderGrupo();
+      if (PP.demo) return;
+      try {
+        if (antes) await PP.api('DELETE', '/rest/v1/aplausos?treino_id=eq.' + t.id + '&aluna_id=eq.' + DADOS.usuaria.id);
+        else await PP.api('POST', '/rest/v1/aplausos', { treino_id: t.id }, { Prefer: 'return=minimal' });
+      } catch (err) { t.aplaudi = antes; t.aplausos += antes ? 1 : -1; renderGrupo(); falha(err); }
+    }
+    if (del) {
+      if (!confirm('Apagar este treino?')) return;
+      try {
+        if (!PP.demo) await PP.api('DELETE', '/rest/v1/treinos?id=eq.' + del.dataset.del);
+        DADOS.treinos = DADOS.treinos.filter(function (x) { return String(x.id) !== del.dataset.del; }); renderGrupo();
+      } catch (err) { falha(err); }
+    }
+  });
+
+  // Registrar treino
+  $('add-treino').onclick = function () { $('t-msg').textContent = ''; $('sheet-bg').classList.add('on'); setTimeout(function () { $('t-km').focus(); }, 50); };
+  function fecharSheet() { $('sheet-bg').classList.remove('on'); $('form-treino').reset(); }
+  $('t-cancel').onclick = fecharSheet;
+  $('sheet-bg').addEventListener('click', function (e) { if (e.target === this) fecharSheet(); });
+  $('form-treino').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var km = parseFloat($('t-km').value.replace(',', '.')), min = parseInt($('t-min').value, 10), txt = $('t-txt').value.trim();
+    if (!(km > 0 && km <= 200)) { $('t-msg').textContent = 'Coloque a distância em km (ex.: 5,2).'; return; }
+    if (!(min > 0 && min <= 1440)) { $('t-msg').textContent = 'Coloque o tempo em minutos (ex.: 32).'; return; }
+    var b = this.querySelector('.btn-main'); b.disabled = true;
+    try {
+      var novo = { id: Date.now(), minha: true, quem: DADOS.usuaria.nome, criado: new Date().toISOString(), km: km, minutos: min, texto: txt, aplausos: 0, aplaudi: false };
+      if (!PP.demo) {
+        var r = await PP.api('POST', '/rest/v1/treinos', { km: km, minutos: min, texto: txt || null }, { Prefer: 'return=representation' });
+        novo.id = r[0].id; novo.criado = r[0].criado_em; novo.quem = r[0].autora || novo.quem;
+      }
+      DADOS.treinos.unshift(novo); abrirAba('treinos'); fecharSheet(); toast('Treino publicado! 🏃‍♀️');
+    } catch (err) { falha(err); } finally { b.disabled = false; }
+  });
+
+  // Perfil
+  $('form-perfil').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var nome = $('f-nome').value.trim(), tel = $('f-tel').value.trim(), foto = $('f-foto').value.trim();
+    if (nome.length < 2) { toast('Coloque seu nome completo.'); return; }
+    if (foto && !/^https:\/\//.test(foto)) { toast('A foto precisa ser um link começando com https://'); return; }
+    var b = this.querySelector('.btn-main'); b.disabled = true;
+    try {
+      if (!PP.demo) await PP.api('PATCH', '/rest/v1/perfis?id=eq.' + DADOS.usuaria.id, { nome: nome, telefone: tel || null, foto_url: foto || null }, { Prefer: 'return=minimal' });
+      DADOS.usuaria.nome = nome; DADOS.usuaria.tel = tel; DADOS.usuaria.foto = foto;
+      render(); toast('Alterações salvas 💗');
+    } catch (err) { falha(err); } finally { b.disabled = false; }
+  });
+  $('sair').onclick = async function () { if (PP.demo) { toast('Modo demonstração'); return; } await PP.sair(); DADOS = null; mostrarLogin(''); };
+
+  // ---------- Entrar / criar conta ----------
+  var modo = 'entrar';
+  function mostrarLogin(msg) { ir('entrar'); $('login-msg').className = 'msg'; $('login-msg').textContent = msg || ''; }
+  function setModo(m) {
+    modo = m;
+    document.querySelectorAll('#seg-login button').forEach(function (x) { x.classList.toggle('on', x.dataset.m === m); });
+    document.querySelectorAll('[data-so="criar"]').forEach(function (x) { x.hidden = m !== 'criar'; });
+    $('btn-login').textContent = m === 'criar' ? 'Criar minha conta' : 'Entrar';
+    $('esqueci').hidden = m === 'criar';
+    $('login-sub').textContent = m === 'criar' ? 'Faça sua conta pra entrar no grupo' : 'Entre pra ver sua agenda e mensalidade';
+    $('l-senha').autocomplete = m === 'criar' ? 'new-password' : 'current-password';
+    $('login-msg').textContent = '';
+  }
+  $('seg-login').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setModo(b.dataset.m); });
+  $('form-login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = $('l-email').value.trim(), senha = $('l-senha').value, msg = $('login-msg');
+    msg.className = 'msg';
+    if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = 'Coloque um e-mail válido.'; return; }
+    if (senha.length < 6) { msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.'; return; }
+    if (modo === 'criar' && $('l-nome').value.trim().length < 2) { msg.textContent = 'Coloque seu nome completo.'; return; }
+    var b = $('btn-login'); b.disabled = true; b.textContent = modo === 'criar' ? 'Criando…' : 'Entrando…'; msg.textContent = '';
+    try {
+      if (modo === 'criar') {
+        var s = await PP.criarConta(email, senha, { nome: $('l-nome').value.trim(), telefone: $('l-tel').value.trim(), app: 'pinkpace' });
+        if (!s) { msg.className = 'msg ok'; msg.textContent = 'Conta criada! Confirme pelo link que enviamos pro seu e-mail e depois entre aqui.'; setTimeout(function () { setModo('entrar'); msg.className = 'msg ok'; msg.textContent = 'Depois de confirmar o e-mail, entre aqui.'; }, 50); return; }
+      } else {
+        await PP.entrar(email, senha);
+      }
+      $('l-senha').value = '';
+      await carregar();
+    } catch (err) {
+      var c = String(err.code);
+      msg.textContent = c === 'invalid_credentials' || c === 'invalid_grant' ? 'E-mail ou senha incorretos.'
+        : c === 'email_not_confirmed' ? 'Confirme seu e-mail pelo link que enviamos antes de entrar.'
+        : c === 'user_already_exists' || c === 'email_exists' ? 'Já existe uma conta com esse e-mail. Toque em Entrar.'
+        : c === 'weak_password' ? 'Escolha uma senha mais forte.'
+        : 'Não deu certo agora. Confira sua internet e tente de novo.';
+    } finally { b.disabled = false; b.textContent = modo === 'criar' ? 'Criar minha conta' : 'Entrar'; }
+  });
+  $('esqueci').onclick = async function () {
+    var email = $('l-email').value.trim(), msg = $('login-msg');
+    if (!/^\S+@\S+\.\S+$/.test(email)) { msg.className = 'msg'; msg.textContent = 'Escreva seu e-mail acima e toque de novo aqui.'; return; }
+    try { await PP.recuperarSenha(email); msg.className = 'msg ok'; msg.textContent = 'Se existir uma conta com esse e-mail, enviamos um link pra criar uma senha nova.'; }
+    catch (e) { msg.className = 'msg'; msg.textContent = 'Não deu pra enviar agora. Tente de novo em alguns minutos.'; }
+  };
+  $('tentar').onclick = carregar;
+
+  // ---------- Navegação ----------
+  var telaAtual = 'carregando';
+  function ir(id) {
+    telaAtual = id;
+    document.body.classList.toggle('fora', ['entrar', 'carregando', 'sem-banco'].indexOf(id) >= 0);
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+    document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.go === id); });
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]'); if (!b || !DADOS) return;
+    ir(b.dataset.go); if (b.dataset.tab) abrirAba(b.dataset.tab);
+  });
+
+  carregar();
+</script>
+</body>
+</html>

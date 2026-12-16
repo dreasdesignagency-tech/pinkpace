@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pink Pace Admin</title>
+<link rel="icon" href="../shared/logo-pp.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+  :root {
+    /* Cores da identidade visual Pink Pace */
+    --canvas: #f4f0ef;      /* cor 03, calma */
+    --panel: #ffffff;
+    --ink: #1d1f24;
+    --muted: #8a8c93;
+    --line: #e6e4e0;
+    --dark: #1f2228;
+    --hot: #f347a3;         /* cor 01, rosa forte */
+    --lime: #f347a3;        /* cartões de destaque usam o rosa forte */
+    --pink: #ff8fce;        /* cor 02, rosa claro */
+    --pink-soft: #ffe0f0;
+    --orange: #e72f98;      /* rosa escuro da sombra do logo */
+    --font: "Poppins", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--font); color: var(--ink); background: var(--canvas); font-size: 14px; }
+  button, input { font: inherit; color: inherit; border: 0; background: none; }
+  button { cursor: pointer; }
+  svg { display: block; flex-shrink: 0; }
+
+  .shell { display: grid; grid-template-columns: 236px 1fr 352px; min-height: 100vh; }
+
+  /* Barra lateral */
+  .side { background: var(--panel); border-right: 1px solid var(--line); padding: 22px 16px 20px; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 6px 26px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand .mk { width: 36px; height: 36px; border-radius: 11px; background: var(--hot); display: grid; place-items: center; }
+  .menu a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 12px; font-weight: 600; color: #3a3c42; text-decoration: none; margin-bottom: 2px; cursor: pointer; }
+  .menu a:hover { background: #f5f4f2; }
+  .menu a.on { background: var(--dark); color: #fff; }
+  .sec { display: flex; justify-content: space-between; align-items: center; padding: 20px 12px 8px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .grp { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; font-weight: 600; justify-content: space-between; cursor: pointer; }
+  .grp span { display: flex; align-items: center; gap: 10px; }
+  .grp.open { background: var(--pink-soft); }
+  .subs { padding: 4px 0 4px 12px; }
+  .subs .grp { font-weight: 600; font-size: 13.5px; }
+  .leaf { display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 26px; font-weight: 600; font-size: 13.5px; cursor: pointer; border-radius: 10px; }
+  .leaf:hover { background: #f5f4f2; }
+  .leaf i { width: 6px; height: 6px; border-radius: 50%; }
+  .side .spacer { flex: 1; }
+  .new { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--dark); color: #fff; padding: 13px; border-radius: 999px; font-weight: 700; margin-top: 16px; }
+
+  /* Centro */
+  .main { padding: 0 30px 36px; min-width: 0; }
+  .topbar { display: flex; align-items: center; gap: 14px; height: 76px; border-bottom: 1px solid var(--line); margin: 0 -30px 26px; padding: 0 30px; background: var(--panel); }
+  .search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 9px 14px; width: 260px; color: var(--muted); }
+  .search input { outline: none; width: 100%; }
+  .topbar .gap { flex: 1; }
+  .icb { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; position: relative; background: #fff; }
+  .icb .n { position: absolute; top: -3px; right: -3px; width: 15px; height: 15px; border-radius: 50%; background: var(--hot); color: #fff; font-size: 9px; font-weight: 800; display: grid; place-items: center; }
+  .me { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-left: 6px; }
+
+  .av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; border: 2px solid #fff; }
+  .av.sm { width: 26px; height: 26px; font-size: 10px; }
+  .stack { display: flex; }
+  .stack .av { margin-left: -7px; }
+  .stack .av:first-child { margin-left: 0; }
+  .stack .more { background: #f1efec; color: var(--ink); }
+
+  .greet { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 26px; }
+  .greet h1 { font-size: 29px; font-weight: 800; letter-spacing: -0.02em; }
+  .greet p { color: var(--muted); margin-top: 4px; font-weight: 500; }
+  .jumps { display: flex; gap: 34px; }
+  .jump { display: flex; flex-direction: column; gap: 10px; font-size: 18px; font-weight: 700; }
+  .jump .arr { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .jump sup { font-size: 11px; font-weight: 600; margin-left: 3px; }
+
+  .h2 { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 14px; }
+  .h2 sup { font-size: 11px; font-weight: 600; margin-left: 2px; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 28px; }
+  .tile { background: var(--panel); border-radius: 18px; padding: 14px 14px 12px; min-height: 124px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile.lime { background: var(--lime); }
+  .tile.pink { background: var(--pink); }
+  .tile.add { background: transparent; border: 1.5px solid #d8d5d0; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 13px; }
+  .tile.add:hover { background: rgba(255,255,255,.5); }
+  .tile .src { font-size: 11px; color: #6c6e75; font-weight: 500; }
+  .tile.lime .src, .tile.pink .src { color: rgba(0,0,0,.55); }
+  .tile .mid { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-top: 2px; }
+  .tile .t { font-weight: 700; font-size: 14px; line-height: 1.3; }
+  .tile .pct { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
+  .tile .bot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .clock { display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(0,0,0,.18); border-radius: 999px; padding: 4px 9px; font-size: 11.5px; font-weight: 600; background: rgba(255,255,255,.35); }
+
+  .work-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .views { display: flex; gap: 4px; background: #fff; border-radius: 999px; padding: 4px; }
+  .views button { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+  .views button.on { background: var(--lime); }
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+  .tabs button b { font-size: 10.5px; font-weight: 700; background: #fff; border-radius: 999px; padding: 2px 7px; }
+  .tabs button.on { background: #fff; }
+  .tabs button.on b { background: var(--dark); color: #fff; }
+  .list { display: flex; flex-direction: column; gap: 6px; }
+  .list.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .item { background: #fff; border-radius: 16px; padding: 12px 16px; display: grid; grid-template-columns: 1fr 80px 110px 90px 28px; align-items: center; gap: 12px; }
+  .list.cards .item { grid-template-columns: 1fr auto; row-gap: 12px; }
+  .list.cards .item .chk, .list.cards .item .dots { display: none; }
+  .item .path { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .item .nm { font-weight: 700; font-size: 13.5px; }
+  .chk { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #4b4d53; }
+  .when { font-size: 12px; font-weight: 600; color: #4b4d53; }
+  .when.late { color: #d6245f; }
+  .dots { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+  .dots:hover { background: #f3f2ef; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .pill.ok { background: #e6f0c2; color: #4f5a10; }
+  .pill.late { background: #ffe0ee; color: #c71d6d; }
+  .pill.wait { background: #f1efec; color: #55575d; }
+
+  /* Painel da direita */
+  .right { background: var(--panel); border-left: 1px solid var(--line); padding: 0 18px 24px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  .rtabs { display: flex; align-items: center; justify-content: flex-end; gap: 4px; height: 76px; border-bottom: 1px solid var(--line); margin: 0 -18px 18px; padding: 0 18px; }
+  .rtabs button { padding: 9px 14px; border-radius: 12px; font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+  .rtabs button b { font-size: 10.5px; background: #f1efec; border-radius: 999px; padding: 2px 7px; }
+  .rtabs button.on { background: var(--dark); color: #fff; }
+  .stat { border-radius: 20px; padding: 18px; display: flex; align-items: center; gap: 14px; position: relative; margin-bottom: 10px; min-height: 108px; }
+  .stat.lime { background: var(--lime); }
+  .stat.pink { background: var(--pink); }
+  .stat h3 { font-size: 17px; font-weight: 700; }
+  .stat p { font-size: 15px; color: rgba(0,0,0,.55); font-weight: 500; }
+  .stat .bdg { position: absolute; top: 12px; right: 12px; border: 1px solid rgba(0,0,0,.25); border-radius: 999px; padding: 3px 8px; font-size: 10.5px; font-weight: 700; }
+  .ring { position: relative; width: 74px; height: 74px; }
+  .ring span { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+
+  .wa-h { display: flex; justify-content: space-between; align-items: center; margin: 24px 0 14px; }
+  .wa-h h3 { font-size: 17px; font-weight: 700; }
+  .range { display: flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 8px; font-size: 12px; font-weight: 600; }
+  .range button { width: 18px; height: 18px; display: grid; place-items: center; }
+  .week { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .wdays { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+  .wdays div { font-size: 11px; color: #55575d; font-weight: 500; padding: 4px 0; border-radius: 999px; cursor: pointer; }
+  .wdays b { display: block; font-size: 19px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+  .wdays .on { background: var(--pink); }
+  .bars { position: relative; height: 290px; display: grid; grid-template-columns: repeat(5, 1fr);
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 100% 32px, 20% 100%; }
+  .col { position: relative; }
+  .bar { position: absolute; width: 13px; border-radius: 4px; cursor: pointer; transition: transform .15s; }
+  .bar:hover { transform: scaleX(1.25); }
+  .bar.l { background: var(--lime); } .bar.p { background: var(--pink); } .bar.o { background: var(--hot); }
+  .bar.hatch { background: repeating-linear-gradient(135deg, var(--hot) 0 3px, #ff9ccc 3px 6px); }
+  .tip { position: absolute; background: var(--dark); color: #fff; border-radius: 12px; padding: 8px 12px; text-align: center; pointer-events: none; z-index: 2; white-space: nowrap; transform: translate(-50%, -100%); }
+  .tip b { font-size: 19px; font-weight: 700; display: block; }
+  .tip small { font-size: 10px; opacity: .75; }
+  .tip::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; background: var(--dark); transform: translateX(-50%) rotate(45deg); }
+  .total { padding: 14px 4px 0; font-size: 17px; font-weight: 700; }
+  .total span { display: block; color: #b4b6bb; font-weight: 600; }
+
+  /* Modal */
+  .modal { position: fixed; inset: 0; background: rgba(20,20,24,.35); display: none; place-items: center; z-index: 30; }
+  .modal.on { display: grid; }
+  .sheet { background: #fff; border-radius: 22px; padding: 24px; width: min(420px, 92vw); }
+  .sheet h3 { font-size: 19px; font-weight: 800; margin-bottom: 14px; }
+  .sheet label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+  .sheet input, .sheet select { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; font: inherit; }
+  .sheet .act { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .btn { padding: 10px 18px; border-radius: 999px; font-weight: 700; }
+  .btn.dk { background: var(--dark); color: #fff; }
+  .btn.gh { background: #f1efec; }
+
+  @media (max-width: 1180px) { .shell { grid-template-columns: 210px 1fr; } .right { display: none; } }
+
+  /* Acrescentado: login, views, sheets */
+  .gate { position: fixed; inset: 0; background: var(--canvas); display: grid; place-items: center; z-index: 40; padding: 20px; }
+  .gate[hidden] { display: none; }
+  .gate-card { background: #fff; border-radius: 26px; padding: 34px 32px 28px; width: min(400px, 100%); }
+  .gate-card .brand { padding: 0 0 22px; }
+  .gate-card h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+  .gate-card p.sub { color: var(--muted); margin: 4px 0 18px; }
+  .gate-card label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+  .gate-card input { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; outline: none; }
+  .gate-card input:focus { border-color: var(--dark); }
+  .gate-card .btn { width: 100%; margin-top: 18px; padding: 13px; }
+  .gate-msg { min-height: 18px; margin-top: 12px; font-size: 13px; color: #c71d6d; }
+  .menu a.on svg, .menu a svg { flex-shrink: 0; }
+  .leaf.on { background: #f5f4f2; }
+  .view[hidden] { display: none; }
+  .item.aluna { grid-template-columns: 44px 1fr 150px 160px 110px; }
+  .item.aluna .av { width: 40px; height: 40px; }
+  .item select, .item input.turma { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: #faf9f7; font-size: 12.5px; }
+  .wa { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #1f7a4d; text-decoration: none; }
+  .empty-row { background: #fff; border-radius: 16px; padding: 18px; color: var(--muted); text-align: center; }
+  .banner { background: #fff; border-radius: 18px; padding: 18px 20px; margin-bottom: 22px; border-left: 4px solid var(--hot); }
+  .banner b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .banner p { color: var(--muted); line-height: 1.5; }
+  .menu-pop { position: fixed; background: #fff; border-radius: 14px; box-shadow: 0 16px 40px -12px rgba(0,0,0,.25); padding: 6px; z-index: 35; min-width: 200px; }
+  .menu-pop button { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 9px; font-weight: 600; font-size: 13px; }
+  .menu-pop button:hover { background: #f3f2ef; }
+  .menu-pop button.danger { color: #c71d6d; }
+  .rlist { display: flex; flex-direction: column; gap: 8px; }
+  .ritem { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; }
+  .ritem small { color: var(--muted); font-size: 11.5px; font-weight: 600; }
+  .ritem b { display: block; font-size: 14px; margin: 2px 0; }
+  .ritem p { font-size: 12.5px; color: #4b4d53; line-height: 1.45; white-space: pre-line; }
+  .ritem .x { float: right; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+  .ritem .x:hover { color: #c71d6d; }
+  .rtabs button { cursor: pointer; }
+  .sheet textarea { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; font: inherit; resize: vertical; }
+  .sheet .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sheet .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+  .sheet .err { font-size: 12.5px; color: #c71d6d; margin-top: 10px; min-height: 16px; }
+  .refresh { font-size: 12px; color: var(--muted); font-weight: 600; }
+  button.tile { text-align: left; width: 100%; }
+  .sec button { display: grid; place-items: center; color: var(--muted); }
+  /* Identidade visual */
+  .brand .logo { height: 34px; width: auto; display: block; }
+  .gate-card .brand .logo { height: 40px; }
+  .menu a.on, .new, .btn.dk, .rtabs button.on { background: var(--hot); color: #fff; }
+  .new:hover, .btn.dk:hover { background: #e72f98; }
+  .tabs button.on b { background: var(--hot); }
+  .tile.lime, .stat.lime { color: #fff; }
+  .tile.lime .src, .stat.lime p { color: rgba(255,255,255,.82); }
+  .tile.lime .clock { border-color: rgba(255,255,255,.55); background: rgba(255,255,255,.18); }
+  .stat.lime .bdg { border-color: rgba(255,255,255,.6); }
+  .stat.lime svg { stroke: #fff; }
+  .stat.pink .bdg { border-color: rgba(0,0,0,.2); }
+  .views button.on { color: #fff; }
+  .grp.open { background: var(--pink-soft); color: #b0176f; }
+  .pill.ok { background: #e7f6ee; color: #1d7a4b; }
+  .pill.late { background: #ffe0ee; color: #c2187a; }
+  .wdays .on { background: var(--pink); color: #fff; }
+  .wdays .on b { color: #fff; }
+  .jump .arr { color: var(--hot); }
+  .search:focus-within { border-color: var(--pink); }
+  .gate { background: linear-gradient(160deg, #f4f0ef 0%, #ffe0f0 100%); }
+</style>
+</head>
+<body>
+<!-- Login das admins -->
+<div class="gate" id="gate" hidden>
+  <form class="gate-card" id="f-login" novalidate>
+    <div class="brand"><img src="../shared/logo-pinkpace.svg" alt="Pink Pace" class="logo"></div>
+    <h2 id="gate-t">Área das admins</h2>
+    <p class="sub" id="gate-p">Entre com o mesmo login da lista do Picnic.</p>
+    <div id="gate-campos">
+      <label for="g-email">E-mail</label><input id="g-email" type="email" autocomplete="email">
+      <label for="g-senha">Senha</label><input id="g-senha" type="password" autocomplete="current-password">
+      <button class="btn dk" id="g-btn">Entrar</button>
+    </div>
+    <button class="btn gh" type="button" id="g-sair" hidden>Entrar com outra conta</button>
+    <p class="gate-msg" id="gate-msg" role="status"></p>
+  </form>
+</div>
+
+<div class="shell">
+
+  <aside class="side">
+    <div class="brand"><img src="../shared/logo-pinkpace.svg" alt="Pink Pace" class="logo"></div>
+    <nav class="menu" id="menu">
+      <a class="on" data-view="home"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+      <a data-view="alunas"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Alunas</a>
+      <a data-view="cobrancas"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Mensalidades</a>
+      <a data-rtab="agenda"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</a>
+      <a data-rtab="stats"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Treinos</a>
+    </nav>
+
+    <div class="sec">Turmas <button data-open="turma" aria-label="Como criar turma"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="grp open"><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>Corrida</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg></div>
+    <div class="subs" id="turmas"></div>
+    <div class="sec">Eventos <button data-open="evento" aria-label="Novo evento"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="sec">Avisos <button data-open="aviso" aria-label="Novo aviso"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="spacer"></div>
+    <button class="new" data-open="evento"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Novo evento</button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="q" placeholder="Buscar aluna"></label>
+      <span class="refresh" id="refresh"></span>
+      <div class="gap"></div>
+      <button class="icb" aria-label="Atualizar" id="btn-atualizar" title="Atualizar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+      <button class="icb" aria-label="Avisos" data-rtab="avisos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="n" id="n-avisos-bell"></span></button>
+      <button class="me" id="me" title="Sair"><span id="admin-nome"></span><span class="av" style="background:var(--hot)" id="admin-av"></span></button>
+    </div>
+
+    <div class="banner" id="banner" hidden><b id="banner-t"></b><p id="banner-p"></p></div>
+
+    <!-- HOME -->
+    <section class="view" id="v-home">
+      <div class="greet">
+        <div><h1 id="greet"></h1><p id="hoje"></p></div>
+        <div class="jumps">
+          <button class="jump" data-view="alunas"><span class="arr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span><span>Alunas<sup id="n-alunas"></sup></span></button>
+          <button class="jump" data-rtab="agenda"><span class="arr"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M7 7h10v10"/></svg></span><span>Eventos<sup id="n-eventos"></sup></span></button>
+        </div>
+      </div>
+
+      <h2 class="h2">Mensalidades<sup id="mes-ref"></sup></h2>
+      <div class="row3" id="row-mens"></div>
+
+      <h2 class="h2">Próximos eventos<sup id="n-ev"></sup></h2>
+      <div class="row3" id="row-ev"></div>
+    </section>
+
+    <!-- COBRANÇAS (aparece na Home e na aba Mensalidades) -->
+    <section class="view" id="v-cobrancas">
+      <div class="work-h">
+        <h2 class="h2" style="margin:0">Cobranças<sup id="n-cob"></sup></h2>
+        <div class="views">
+          <button class="on" data-lay="rows" aria-label="Lista"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/></svg></button>
+          <button data-lay="cards" aria-label="Grade"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <!-- ALUNAS -->
+    <section class="view" id="v-alunas" hidden>
+      <div class="greet"><div><h1>Alunas</h1><p id="alunas-sub"></p></div></div>
+      <div class="list" id="alunas-list"></div>
+    </section>
+  </main>
+
+  <aside class="right">
+    <div class="rtabs" id="rtabs">
+      <button data-rtab="agenda">Agenda</button>
+      <button data-rtab="avisos">Avisos <b id="n-avisos"></b></button>
+      <button data-rtab="stats" class="on">Estatísticas</button>
+    </div>
+
+    <div id="r-stats">
+      <div class="stat lime">
+        <svg width="74" height="48" viewBox="0 0 74 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="spark" d=""/></svg>
+        <div><h3>Km da semana</h3><p id="km"></p></div>
+        <span class="bdg" id="km-var"></span>
+      </div>
+      <div class="stat pink">
+        <div class="ring"><svg width="74" height="74" viewBox="0 0 74 74" id="ring"></svg><span id="ring-pct"></span></div>
+        <div><h3>Mensalidades pagas</h3><p id="ring-sub">este mês</p></div>
+        <span class="bdg" id="pg-var"></span>
+      </div>
+
+      <div class="wa-h">
+        <h3>Treinos registrados</h3>
+        <div class="range"><button id="wk-prev" aria-label="Dias anteriores"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button><span id="wk-label"></span><button id="wk-next" aria-label="Próximos dias"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
+      </div>
+      <div class="week">
+        <div class="wdays" id="wdays"></div>
+        <div class="bars" id="bars"></div>
+        <div class="total" style="padding:14px 16px 16px">Total no período:<span id="total"></span></div>
+      </div>
+    </div>
+
+    <div id="r-agenda" hidden>
+      <div class="wa-h" style="margin-top:0"><h3>Próximos eventos</h3><button class="btn dk" data-open="evento" style="padding:7px 14px;font-size:12.5px">Novo</button></div>
+      <div class="rlist" id="agenda-list"></div>
+    </div>
+
+    <div id="r-avisos" hidden>
+      <div class="wa-h" style="margin-top:0"><h3>Avisos pras alunas</h3><button class="btn dk" data-open="aviso" style="padding:7px 14px;font-size:12.5px">Novo</button></div>
+      <div class="rlist" id="avisos-list"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- Formulários -->
+<div class="modal" id="modal">
+  <form class="sheet" id="sheet" novalidate>
+    <div data-form="evento">
+      <h3>Novo evento</h3>
+      <label for="e-titulo">Nome</label><input id="e-titulo" placeholder="Treino no Parque">
+      <div class="two">
+        <div><label for="e-tipo">Tipo</label><select id="e-tipo"><option>Corrida</option><option>Treino</option><option>Longão</option><option>Prova</option><option>Evento especial</option></select></div>
+        <div><label for="e-vagas">Vagas</label><input id="e-vagas" type="number" min="1" placeholder="sem limite"></div>
+      </div>
+      <div class="two">
+        <div><label for="e-data">Data</label><input id="e-data" type="date"></div>
+        <div><label for="e-hora">Horário</label><input id="e-hora" type="time"></div>
+      </div>
+      <label for="e-local">Local</label><input id="e-local" placeholder="Parque da Cidade">
+    </div>
+    <div data-form="aviso">
+      <h3>Novo aviso</h3>
+      <label for="a-titulo">Título</label><input id="a-titulo">
+      <label for="a-texto">Mensagem</label><textarea id="a-texto" rows="5"></textarea>
+      <p class="hint">Aparece na aba Avisos do app pra todas as alunas.</p>
+    </div>
+    <div data-form="cobranca">
+      <h3>Gerar mensalidades do mês</h3>
+      <div class="two">
+        <div><label for="c-mes">Mês</label><input id="c-mes" type="month"></div>
+        <div><label for="c-valor">Valor (R$)</label><input id="c-valor" inputmode="decimal" value="80"></div>
+      </div>
+      <label for="c-venc">Vencimento</label><input id="c-venc" type="date">
+      <label for="c-link">Link de pagamento (opcional)</label><input id="c-link" placeholder="https://">
+      <p class="hint">Cria uma cobrança pra cada aluna que ainda não tem a desse mês. Quem já tem não é cobrada de novo.</p>
+    </div>
+    <div data-form="turma">
+      <h3>Turmas</h3>
+      <p class="hint" style="font-size:13.5px">As turmas saem do cadastro das alunas. Em <b>Alunas</b>, escreva o nome da turma ao lado de cada uma (ex.: Turma Manhã). Ela aparece aqui no menu e serve pra filtrar as cobranças.</p>
+    </div>
+    <p class="err" id="m-err"></p>
+    <div class="act"><button type="button" class="btn gh" id="m-cancel">Cancelar</button><button class="btn dk" id="m-ok">Salvar</button></div>
+  </form>
+</div>
+
+<script src="../shared/supabase.js"></script>
+<script>
+  // ---------- Dados de exemplo (abra com ?demo) ----------
+  function exemplo() {
+    var nomes = ['Ana Clara', 'Bruna Lima', 'Camila Souza', 'Daniela Rocha', 'Eduarda Melo', 'Fernanda Dias', 'Gabriela Nunes', 'Helena Costa', 'Isabela Reis', 'Júlia Prado', 'Larissa Alves', 'Mariana Lopes'];
+    var alunas = nomes.map(function (n, i) { return { id: 'a' + i, nome: n, email: n.split(' ')[0].toLowerCase() + '@exemplo.com', telefone: '5599999000' + i, turma: i % 2 ? 'Turma Noite' : 'Turma Manhã', criado_em: '2026-0' + (1 + i % 9) + '-10' }; });
+    var hoje = new Date(), ref = iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+    var mens = alunas.slice(0, 9).map(function (a, i) { return { id: i + 1, aluna_id: a.id, referencia: ref, valor: 80, vencimento: iso(new Date(hoje.getFullYear(), hoje.getMonth(), i % 3 ? 20 : 9)), status: i % 3 === 1 ? 'paga' : 'pendente', pago_em: i % 3 === 1 ? iso(hoje) : null }; });
+    var ant = iso(new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1));
+    alunas.slice(0, 9).forEach(function (a, i) { mens.push({ id: 100 + i, aluna_id: a.id, referencia: ant, valor: 80, vencimento: ant.slice(0, 8) + '10', status: i < 6 ? 'paga' : 'pendente', pago_em: i < 6 ? ant.slice(0, 8) + '08' : null }); });
+    var ev = [
+      { id: 1, titulo: 'Treino no Parque', tipo: 'Treino', data: iso(new Date(Date.now() + 3 * 864e5)), hora: '07:00', local: 'Parque da Cidade', vagas: 25 },
+      { id: 2, titulo: 'Longão de domingo', tipo: 'Longão', data: iso(new Date(Date.now() + 5 * 864e5)), hora: '06:30', local: 'Orla', vagas: 30 },
+      { id: 3, titulo: 'Picnic Pink Pace', tipo: 'Evento especial', data: '2027-01-24', hora: '16:00', local: 'A confirmar', vagas: 50 }
+    ];
+    var insc = []; [18, 11, 9].forEach(function (n, e) { for (var k = 0; k < n; k++) insc.push({ evento_id: e + 1, aluna_id: alunas[k % alunas.length].id }); });
+    var tr = [];
+    for (var dd = 0; dd < 21; dd++) for (var k = 0; k < 3 + (dd * 7) % 4; k++) {
+      var t = new Date(Date.now() - dd * 864e5); t.setHours([6, 7, 18, 19][(dd + k) % 4], (k * 17) % 60, 0, 0);
+      var a = alunas[(dd + k * 5) % alunas.length];
+      tr.push({ aluna_id: a.id, autora: a.nome, km: 4 + ((dd + k) * 13) % 9, minutos: 26 + ((dd * 3 + k * 11) % 50), criado_em: t.toISOString() });
+    }
+    return { alunas: alunas, mens: mens, eventos: ev, insc: insc, treinos: tr, avisos: [{ id: 1, titulo: 'Inscrições do Picnic abertas', texto: 'O Picnic foi remarcado para 24/01. Garanta sua vaga!', criado_em: new Date(Date.now() - 2 * 864e5).toISOString() }] };
+  }
+
+  // ---------- Utilidades ----------
+  var CORES = ['#f347a3', '#ff8fce', '#e72f98', '#c2187a', '#ff6fae', '#d9468f', '#b5306f', '#f27bb8'];
+  var MES3 = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+  var DIAS_LONGOS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  var ICON_CLOCK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ini(n) { return String(n || '?').split(' ').filter(Boolean).map(function (x) { return x[0]; }).slice(0, 2).join('').toUpperCase(); }
+  function cor(n) { var h = 0; n = String(n || ''); for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0; return CORES[h % CORES.length]; }
+  function av(n, sm) { return '<span class="av' + (sm ? ' sm' : '') + '" style="background:' + cor(n) + '" title="' + esc(n) + '">' + esc(ini(n)) + '</span>'; }
+  function iso(x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+  function d(s) { var p = String(s).slice(0, 10).split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function curta(s) { var x = d(s); return MES3[x.getMonth()][0].toUpperCase() + MES3[x.getMonth()].slice(1) + ', ' + x.getDate(); }
+  function brl(v) { return 'R$ ' + Number(v).toFixed(2).replace('.', ','); }
+  function mesNome(s) { var x = d(s); return MESES[x.getMonth()][0].toUpperCase() + MESES[x.getMonth()].slice(1); }
+  function hojeISO() { return iso(new Date()); }
+
+  // ---------- Estado ----------
+  var DB = null, NOMES = {}, view = 'home', aba = 'atrasada', busca = '', turmaFiltro = '', layout = 'rows';
+
+  // ---------- Login ----------
+  function gate(titulo, sub, msg, semAcesso) {
+    $('gate').hidden = false;
+    $('gate-t').textContent = titulo || 'Área das admins';
+    $('gate-p').textContent = sub || 'Entre com o mesmo login da lista do Picnic.';
+    $('gate-msg').textContent = msg || '';
+    $('gate-campos').hidden = !!semAcesso; $('g-sair').hidden = !semAcesso;
+  }
+  $('f-login').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = $('g-email').value.trim(), senha = $('g-senha').value;
+    if (!email || !senha) { $('gate-msg').textContent = 'Preencha e-mail e senha.'; return; }
+    var b = $('g-btn'); b.disabled = true; b.textContent = 'Entrando…'; $('gate-msg').textContent = '';
+    try { await PP.entrar(email, senha); $('g-senha').value = ''; await carregar(); }
+    catch (err) { $('gate-msg').textContent = /invalid/.test(String(err.code)) || err.code === 400 ? 'E-mail ou senha incorretos.' : 'Não deu pra entrar agora. Confira sua internet.'; }
+    finally { b.disabled = false; b.textContent = 'Entrar'; }
+  });
+  $('g-sair').onclick = async function () { await PP.sair(); gate(); };
+  $('me').onclick = async function () { if (PP.demo) return; if (confirm('Sair do dashboard?')) { await PP.sair(); DB = null; gate(); } };
+
+  function falha(err) {
+    if (err && err.code === 'sem_sessao') { gate('Área das admins', '', 'Sua sessão expirou. Entre de novo.'); return; }
+    if (err && err.code === 'sem_banco') { banner('Falta criar o banco do app', 'Rode o arquivo supabase/app_pinkpace.sql no SQL Editor do Supabase (projeto do Picnic) e clique em atualizar.'); return; }
+    banner('Não deu certo', 'Confira sua internet e tente de novo. ' + (err && err.message ? '(' + err.message.slice(0, 140) + ')' : ''));
+  }
+  function banner(t, p) { $('banner').hidden = !t; $('banner-t').textContent = t || ''; $('banner-p').textContent = p || ''; }
+
+  // ---------- Carregar ----------
+  async function carregar() {
+    banner();
+    if (PP.demo) { DB = exemplo(); prepararNomes(); $('gate').hidden = true; renderAll(); return; }
+    if (!PP.sessao) { gate(); return; }
+    try {
+      var admin = await PP.rpc('is_pinkpace_admin');
+      if (!admin) { gate('Esta conta não é admin', 'Você entrou como ' + (PP.sessao.email || '') + ', que não está na lista de admins da Pink Pace.', '', true); return; }
+      $('gate').hidden = true;
+      var desde = iso(new Date(Date.now() - 70 * 864e5));
+      var r = await Promise.all([
+        PP.api('GET', '/rest/v1/perfis?select=id,nome,email,telefone,turma,criado_em&order=nome.asc&limit=2000'),
+        PP.api('GET', '/rest/v1/mensalidades?select=*&order=vencimento.desc&limit=3000'),
+        PP.api('GET', '/rest/v1/eventos?select=*&order=data.asc&limit=300'),
+        PP.api('GET', '/rest/v1/inscricoes_evento?select=evento_id,aluna_id&limit=5000'),
+        PP.api('GET', '/rest/v1/treinos?select=aluna_id,autora,km,minutos,criado_em&criado_em=gte.' + desde + '&order=criado_em.desc&limit=5000'),
+        PP.api('GET', '/rest/v1/avisos?select=*&order=criado_em.desc&limit=100')
+      ]);
+      DB = { alunas: r[0], mens: r[1], eventos: r[2], insc: r[3], treinos: r[4], avisos: r[5] };
+      prepararNomes(); renderAll();
+      $('refresh').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    } catch (err) { $('gate').hidden = true; falha(err); }
+  }
+  function prepararNomes() { NOMES = {}; DB.alunas.forEach(function (a) { NOMES[a.id] = a; }); }
+  function nomeDe(id) { var a = NOMES[id]; return a ? (a.nome || a.email || 'Aluna') : 'Aluna'; }
+  function estado(m) { return m.status === 'paga' ? 'paga' : m.vencimento < hojeISO() ? 'atrasada' : 'pendente'; }
+
+  // Mês de referência: o atual, se tiver cobrança; senão o mais recente com cobrança.
+  function mesAtual() {
+    var agora = iso(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+    if (DB.mens.some(function (m) { return m.referencia === agora; })) return agora;
+    return DB.mens.map(function (m) { return m.referencia; }).sort().pop() || agora;
+  }
+
+  // ---------- Saudação ----------
+  function renderTopo() {
+    var now = new Date(), h = now.getHours();
+    var nome = PP.demo ? 'Andreas' : ((NOMES[PP.sessao.id] && NOMES[PP.sessao.id].nome) || (PP.sessao.email || '').split('@')[0]);
+    nome = nome.split(' ')[0]; nome = nome.charAt(0).toUpperCase() + nome.slice(1);
+    $('greet').textContent = (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + ', ' + nome + '!';
+    $('hoje').textContent = DIAS_LONGOS[now.getDay()] + ', ' + now.getDate() + ' de ' + MESES[now.getMonth()] + ' de ' + now.getFullYear();
+    $('admin-nome').textContent = nome; $('admin-av').textContent = ini(nome);
+    $('n-alunas').textContent = '(' + DB.alunas.length + ')';
+    var prox = DB.eventos.filter(function (e) { return e.data >= hojeISO(); });
+    $('n-eventos').textContent = '(' + prox.length + ')';
+    $('n-avisos').textContent = DB.avisos.length; $('n-avisos-bell').textContent = DB.avisos.length; $('n-avisos-bell').hidden = !DB.avisos.length;
+  }
+
+  // ---------- Mensalidades (cartões) ----------
+  function renderMens() {
+    var ref = mesAtual(), doMes = DB.mens.filter(function (m) { return m.referencia === ref; });
+    $('mes-ref').textContent = '(' + mesNome(ref).toLowerCase() + ')';
+    var pagas = doMes.filter(function (m) { return estado(m) === 'paga'; });
+    var atras = doMes.filter(function (m) { return estado(m) === 'atrasada'; });
+    var tot = doMes.length || 1, recebido = pagas.reduce(function (s, m) { return s + Number(m.valor); }, 0);
+    var aReceber = doMes.filter(function (m) { return m.status !== 'paga'; }).reduce(function (s, m) { return s + Number(m.valor); }, 0);
+    var stack = function (l) { return l.slice(0, 3).map(function (m) { return av(nomeDe(m.aluna_id), true); }).join('') || '<span class="src">ninguém</span>'; };
+    var venc = atras.map(function (m) { return m.vencimento; }).sort()[0];
+    $('row-mens').innerHTML = doMes.length ?
+      '<button class="tile" data-goto="paga"><div><div class="src">' + mesNome(ref) + ' · Mensalidade</div><div class="mid"><div class="t">Pagas no<br>mês</div><div class="pct">' + Math.round(pagas.length / tot * 100) + '%</div></div></div>' +
+      '<div class="bot"><div class="stack">' + stack(pagas) + '</div><span class="clock">' + ICON_CLOCK + brl(recebido) + '</span></div></button>' +
+      '<button class="tile lime" data-goto="atrasada"><div><div class="src">' + mesNome(ref) + ' · Cobrança</div><div class="mid"><div class="t">Em atraso</div><div class="pct">' + Math.round(atras.length / tot * 100) + '%</div></div></div>' +
+      '<div class="bot"><div class="stack">' + stack(atras) + '</div><span class="clock">' + ICON_CLOCK + (venc ? 'venceu ' + curta(venc) : 'a receber ' + brl(aReceber)) + '</span></div></button>' +
+      '<button class="tile add" data-open="cobranca"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>Gerar mensalidades</button>'
+      : '<div class="tile" style="grid-column:span 2;justify-content:center"><div class="t">Nenhuma mensalidade gerada ainda.</div><div class="src" style="margin-top:6px">Clique em Gerar mensalidades pra cobrar todas as alunas do mês.</div></div>' +
+      '<button class="tile add" data-open="cobranca"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>Gerar mensalidades</button>';
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-goto]'); if (b) { aba = b.dataset.goto; renderList(); $('v-cobrancas').scrollIntoView({ behavior: 'smooth' }); } });
+
+  // ---------- Eventos (cartões) ----------
+  function inscritas(id) { return DB.insc.filter(function (i) { return i.evento_id === id; }); }
+  function renderEv() {
+    var prox = DB.eventos.filter(function (e) { return e.data >= hojeISO(); });
+    $('n-ev').textContent = '(' + prox.length + ')';
+    var cls = ['pink', '', ''];
+    $('row-ev').innerHTML = prox.length ? prox.slice(0, 3).map(function (e, i) {
+      var ins = inscritas(e.id), pct = e.vagas ? Math.round(ins.length / e.vagas * 100) + '%' : ins.length;
+      return '<div class="tile ' + cls[i] + '"><div><div class="src">' + esc(e.tipo) + (e.local ? ' · ' + esc(e.local) : '') + '</div><div class="mid"><div class="t">' + esc(e.titulo) + '</div><div class="pct" title="' + ins.length + (e.vagas ? ' de ' + e.vagas + ' vagas' : ' confirmadas') + '">' + pct + '</div></div></div>' +
+        '<div class="bot"><div class="stack">' + (ins.slice(0, 3).map(function (x) { return av(nomeDe(x.aluna_id), true); }).join('') || '<span class="src">sem inscritas</span>') + '</div><span class="clock">' + ICON_CLOCK + curta(e.data) + (e.hora ? ' · ' + esc(e.hora) : '') + '</span></div></div>';
+    }).join('') + (prox.length < 3 ? '<button class="tile add" data-open="evento"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>Novo evento</button>' : '')
+      : '<button class="tile add" data-open="evento"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>Novo evento</button>';
+  }
+
+  // ---------- Cobranças (lista) ----------
+  var TABS = [['atrasada', 'Atrasadas'], ['pendente', 'A vencer'], ['paga', 'Pagas'], ['todas', 'Todas']];
+  function renderList() {
+    var base = DB.mens.filter(function (m) {
+      var a = NOMES[m.aluna_id] || {};
+      return (!turmaFiltro || a.turma === turmaFiltro) && (!busca || String(a.nome || a.email || '').toLowerCase().indexOf(busca) >= 0);
+    });
+    $('n-cob').textContent = '(' + base.length + ')';
+    $('tabs').innerHTML = TABS.map(function (t) {
+      var n = t[0] === 'todas' ? base.length : base.filter(function (m) { return estado(m) === t[0]; }).length;
+      return '<button data-tab="' + t[0] + '" class="' + (aba === t[0] ? 'on' : '') + '">' + t[1] + ' <b>' + n + '</b></button>';
+    }).join('') + (turmaFiltro ? '<button data-limpa>' + esc(turmaFiltro) + ' ✕</button>' : '');
+    var l = base.filter(function (m) { return aba === 'todas' || estado(m) === aba; })
+      .sort(function (a, b) { return aba === 'paga' ? (b.pago_em || '') < (a.pago_em || '') ? -1 : 1 : a.vencimento < b.vencimento ? -1 : 1; }).slice(0, 200);
+    $('list').className = 'list' + (layout === 'cards' ? ' cards' : '');
+    $('list').innerHTML = l.length ? l.map(function (m) {
+      var st = estado(m), a = NOMES[m.aluna_id] || {}, nome = nomeDe(m.aluna_id);
+      var pill = st === 'paga' ? '<span class="pill ok">Paga</span>' : st === 'atrasada' ? '<span class="pill late">Atrasada</span>' : '<span class="pill wait">A vencer</span>';
+      return '<div class="item"><div><div class="path">' + esc(a.turma || 'Sem turma') + ' / Mensalidade / ' + mesNome(m.referencia) + '</div><div class="nm">' + esc(nome) + ': ' + brl(m.valor) + '</div></div>' +
+        '<div class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h11M10 12h11M10 18h11M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>' + (st === 'paga' ? '1/1' : '0/1') + '</div>' +
+        '<div class="stack">' + av(nome) + '</div>' +
+        '<div><div class="when' + (st === 'atrasada' ? ' late' : '') + '">' + (st === 'paga' && m.pago_em ? 'Paga ' + curta(m.pago_em) : curta(m.vencimento)) + '</div><div style="margin-top:4px">' + pill + '</div></div>' +
+        '<button class="dots" aria-label="Ações" data-acao="' + m.id + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div>';
+    }).join('') : '<div class="empty-row">' + (DB.mens.length ? 'Nenhuma cobrança nesta aba.' : 'Nenhuma mensalidade ainda. Use Gerar mensalidades.') + '</div>';
+  }
+  $('tabs').addEventListener('click', function (e) {
+    if (e.target.closest('[data-limpa]')) { turmaFiltro = ''; renderTurmas(); renderList(); return; }
+    var b = e.target.closest('[data-tab]'); if (b) { aba = b.dataset.tab; renderList(); }
+  });
+  $('q').addEventListener('input', function () { busca = this.value.trim().toLowerCase(); if (busca) aba = 'todas'; renderList(); renderAlunas(); });
+  document.querySelectorAll('[data-lay]').forEach(function (b) {
+    b.onclick = function () { document.querySelectorAll('[data-lay]').forEach(function (x) { x.classList.toggle('on', x === b); }); layout = b.dataset.lay; renderList(); };
+  });
+
+  // Menu de ações da cobrança
+  var pop = null;
+  function fecharPop() { if (pop) { pop.remove(); pop = null; } }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-acao]');
+    if (!b) { if (pop && !e.target.closest('.menu-pop')) fecharPop(); return; }
+    fecharPop();
+    var m = DB.mens.filter(function (x) { return String(x.id) === b.dataset.acao; })[0]; if (!m) return;
+    var a = NOMES[m.aluna_id] || {}, tel = String(a.telefone || '').replace(/\D/g, '');
+    pop = document.createElement('div'); pop.className = 'menu-pop';
+    pop.innerHTML = (m.status === 'paga' ? '<button data-f="pendente">Desfazer pagamento</button>' : '<button data-f="paga">Marcar como paga</button>') +
+      (tel ? '<button data-f="whats">Cobrar no WhatsApp</button>' : '') + '<button class="danger" data-f="apagar">Apagar cobrança</button>';
+    document.body.appendChild(pop);
+    var r = b.getBoundingClientRect(); pop.style.top = (r.bottom + 6) + 'px'; pop.style.left = Math.max(10, r.right - pop.offsetWidth) + 'px';
+    pop.onclick = async function (ev) {
+      var f = ev.target.closest('[data-f]'); if (!f) return; f = f.dataset.f; fecharPop();
+      if (f === 'whats') {
+        var txt = 'Oi, ' + (a.nome || '').split(' ')[0] + '! Passando pra lembrar da mensalidade de ' + mesNome(m.referencia).toLowerCase() + ' da Pink Pace (' + brl(m.valor) + ').' + (m.link_pagamento ? ' Link: ' + m.link_pagamento : '') + ' 💗';
+        window.open('https://wa.me/' + (tel.length <= 11 ? '55' + tel : tel) + '?text=' + encodeURIComponent(txt), '_blank', 'noopener'); return;
+      }
+      if (f === 'apagar' && !confirm('Apagar a cobrança de ' + nomeDe(m.aluna_id) + ' (' + mesNome(m.referencia) + ')?')) return;
+      try {
+        if (f === 'apagar') {
+          if (!PP.demo) await PP.api('DELETE', '/rest/v1/mensalidades?id=eq.' + m.id);
+          DB.mens = DB.mens.filter(function (x) { return x !== m; });
+        } else {
+          var patch = { status: f, pago_em: f === 'paga' ? hojeISO() : null };
+          if (!PP.demo) await PP.api('PATCH', '/rest/v1/mensalidades?id=eq.' + m.id, patch, { Prefer: 'return=minimal' });
+          Object.assign(m, patch);
+        }
+        renderAll();
+      } catch (err) { falha(err); }
+    };
+  });
+
+  // ---------- Alunas ----------
+  function renderAlunas() {
+    var l = DB.alunas.filter(function (a) { return !busca || String(a.nome || a.email).toLowerCase().indexOf(busca) >= 0; });
+    $('alunas-sub').textContent = DB.alunas.length + ' cadastradas no app';
+    var turmas = turmasLista();
+    $('alunas-list').innerHTML = (l.length ? l.map(function (a) {
+      var tel = String(a.telefone || '').replace(/\D/g, ''), st = DB.mens.filter(function (m) { return m.aluna_id === a.id && estado(m) === 'atrasada'; }).length;
+      return '<div class="item aluna">' + av(a.nome || a.email) + '<div><div class="nm">' + esc(a.nome || '(sem nome)') + '</div><div class="path" style="margin:2px 0 0">' + esc(a.email || '') + '</div></div>' +
+        '<div>' + (tel ? '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + (tel.length <= 11 ? '55' + tel : tel) + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>' + esc(a.telefone) + '</a>' : '<span class="path">sem telefone</span>') + '</div>' +
+        '<div><input class="turma" list="turmas-dl" data-turma="' + a.id + '" value="' + esc(a.turma || '') + '" placeholder="Turma"></div>' +
+        '<div>' + (st ? '<span class="pill late">' + st + ' em atraso</span>' : '<span class="pill ok">Em dia</span>') + '</div></div>';
+    }).join('') : '<div class="empty-row">' + (DB.alunas.length ? 'Ninguém encontrada.' : 'Nenhuma aluna criou conta no app ainda.') + '</div>') +
+      '<datalist id="turmas-dl">' + turmas.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>';
+  }
+  $('alunas-list').addEventListener('change', async function (e) {
+    var i = e.target.closest('[data-turma]'); if (!i) return;
+    var a = NOMES[i.dataset.turma], v = i.value.trim().slice(0, 60);
+    try {
+      if (!PP.demo) await PP.api('PATCH', '/rest/v1/perfis?id=eq.' + a.id, { turma: v || null }, { Prefer: 'return=minimal' });
+      a.turma = v || null; renderTurmas(); renderList();
+    } catch (err) { falha(err); }
+  });
+
+  // ---------- Turmas no menu ----------
+  function turmasLista() { var s = {}; DB.alunas.forEach(function (a) { if (a.turma) s[a.turma] = 1; }); return Object.keys(s).sort(); }
+  function renderTurmas() {
+    var t = turmasLista(), cores = ['var(--lime)', 'var(--hot)', 'var(--orange)', '#8e7cf0'];
+    $('turmas').innerHTML = t.length ? t.map(function (n, i) { return '<div class="leaf' + (turmaFiltro === n ? ' on' : '') + '" data-turma-f="' + esc(n) + '"><i style="background:' + cores[i % cores.length] + '"></i>' + esc(n) + '</div>'; }).join('')
+      : '<div class="leaf" data-open="turma" style="color:var(--muted)">Nenhuma turma ainda</div>';
+  }
+  $('turmas').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-turma-f]'); if (!b) return;
+    turmaFiltro = turmaFiltro === b.dataset.turmaF ? '' : b.dataset.turmaF; aba = 'todas';
+    setView('cobrancas'); renderTurmas(); renderList();
+  });
+
+  // ---------- Painel da direita ----------
+  function setRtab(t) {
+    document.querySelectorAll('#rtabs [data-rtab]').forEach(function (b) { b.classList.toggle('on', b.dataset.rtab === t); });
+    $('r-stats').hidden = t !== 'stats'; $('r-agenda').hidden = t !== 'agenda'; $('r-avisos').hidden = t !== 'avisos';
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-rtab]'); if (b) { e.preventDefault(); setRtab(b.dataset.rtab); } });
+
+  function semanaDe(x) { var y = new Date(x); y.setHours(0, 0, 0, 0); y.setDate(y.getDate() - ((y.getDay() + 6) % 7)); return y.getTime(); }
+  function renderStats() {
+    // Km por semana nas últimas 8 semanas
+    var agora = semanaDe(new Date()), k = [];
+    for (var i = 7; i >= 0; i--) k.push(0);
+    DB.treinos.forEach(function (t) { var w = Math.round((agora - semanaDe(new Date(t.criado_em))) / (7 * 864e5)); if (w >= 0 && w < 8) k[7 - w] += Number(t.km); });
+    var max = Math.max.apply(null, k), min = Math.min.apply(null, k), rng = max - min || 1;
+    $('spark').setAttribute('d', 'M' + k.map(function (v, i) { return (4 + i * 66 / 7).toFixed(1) + ' ' + (42 - (v - min) / rng * 36).toFixed(1); }).join(' L'));
+    $('km').textContent = Math.round(k[7]).toLocaleString('pt-BR') + ' km';
+    var v = k[6] ? Math.round((k[7] / k[6] - 1) * 100) : null;
+    $('km-var').textContent = v === null ? 'novo' : (v >= 0 ? '+' : '') + v + '%';
+
+    // % pagas no mês e variação contra o mês anterior
+    var ref = mesAtual(), r = d(ref), ant = iso(new Date(r.getFullYear(), r.getMonth() - 1, 1));
+    function pct(mes) { var l = DB.mens.filter(function (m) { return m.referencia === mes; }); return l.length ? l.filter(function (m) { return m.status === 'paga'; }).length / l.length : null; }
+    var p = pct(ref) || 0, pa = pct(ant);
+    var ring = '', n = 40, on = Math.round(p * n);
+    for (var j = 0; j < n; j++) {
+      var a = (j / n) * Math.PI * 2 - Math.PI / 2;
+      ring += '<line x1="' + (37 + Math.cos(a) * 24).toFixed(1) + '" y1="' + (37 + Math.sin(a) * 24).toFixed(1) + '" x2="' + (37 + Math.cos(a) * 35).toFixed(1) + '" y2="' + (37 + Math.sin(a) * 35).toFixed(1) + '" stroke="' + (j < on ? '#1d1f24' : 'rgba(0,0,0,.18)') + '" stroke-width="1.6" stroke-linecap="round"/>';
+    }
+    $('ring').innerHTML = ring; $('ring-pct').textContent = Math.round(p * 100) + '%';
+    $('ring-sub').textContent = mesNome(ref).toLowerCase();
+    var dv = pa === null ? null : Math.round((p - pa) * 100);
+    $('pg-var').textContent = dv === null ? 'novo' : (dv >= 0 ? '+' : '') + dv + '%';
+    $('pg-var').hidden = false;
+  }
+
+  // Treinos registrados: 5 dias por vez, cada barra é um treino (altura = duração, posição = horário)
+  var inicio = new Date(); inicio.setHours(0, 0, 0, 0); inicio.setDate(inicio.getDate() - 2);
+  var diaSel = hojeISO();
+  function renderWeek() {
+    var dias = [], total = 0, kinds = ['p', 'l', 'o'];
+    for (var i = 0; i < 5; i++) { var x = new Date(inicio); x.setDate(inicio.getDate() + i); dias.push(x); }
+    $('wk-label').textContent = MES3[dias[0].getMonth()][0].toUpperCase() + MES3[dias[0].getMonth()].slice(1) + ' ' + dias[0].getDate() + ' – ' + dias[4].getDate();
+    $('wdays').innerHTML = dias.map(function (x) { var s = iso(x); return '<div data-dia="' + s + '" class="' + (s === diaSel ? 'on' : '') + '">' + DIAS[x.getDay()] + '<b>' + x.getDate() + '</b></div>'; }).join('');
+    var H0 = 5, H1 = 22, ALT = 290;
+    var html = dias.map(function (x) {
+      var s = iso(x), doDia = DB.treinos.filter(function (t) { return iso(new Date(t.criado_em)) === s; });
+      total += doDia.length;
+      return '<div class="col">' + doDia.slice(0, 12).map(function (t, j) {
+        var c = new Date(t.criado_em), h = Math.min(Math.max(c.getHours() + c.getMinutes() / 60, H0), H1);
+        var top = (h - H0) / (H1 - H0) * (ALT - 30), alt = Math.max(16, Math.min(90, t.minutos * 0.9));
+        var cls = s === diaSel && j === 0 ? 'hatch' : kinds[(j + x.getDate()) % 3];
+        return '<div class="bar ' + cls + '" style="top:' + Math.min(top, ALT - alt - 4).toFixed(0) + 'px;height:' + alt.toFixed(0) + 'px;left:' + (6 + (j % 3) * 18) + 'px" data-h="' + c.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '" data-n="' + esc((t.autora || 'Aluna').split(' ')[0] + ' · ' + String(t.km).replace('.', ',') + ' km') + '"></div>';
+      }).join('') + '</div>';
+    }).join('');
+    $('bars').innerHTML = html + '<div class="tip" id="tip" hidden></div>';
+    $('total').textContent = total + (total === 1 ? ' treino' : ' treinos');
+  }
+  $('bars').addEventListener('mouseover', function (e) {
+    var b = e.target.closest('.bar'), tip = $('tip'); if (!b) return;
+    var r = b.getBoundingClientRect(), p = this.getBoundingClientRect();
+    tip.innerHTML = '<b>' + b.dataset.h + '</b><small>' + b.dataset.n + '</small>';
+    tip.style.left = Math.min(Math.max(r.left - p.left + r.width / 2, 60), p.width - 60) + 'px'; tip.style.top = (r.top - p.top - 8) + 'px'; tip.hidden = false;
+  });
+  $('bars').addEventListener('mouseleave', function () { $('tip').hidden = true; });
+  $('wdays').addEventListener('click', function (e) { var b = e.target.closest('[data-dia]'); if (b) { diaSel = b.dataset.dia; renderWeek(); } });
+  $('wk-prev').onclick = function () { inicio.setDate(inicio.getDate() - 5); renderWeek(); };
+  $('wk-next').onclick = function () { inicio.setDate(inicio.getDate() + 5); renderWeek(); };
+
+  function renderAgenda() {
+    var prox = DB.eventos.filter(function (e) { return e.data >= hojeISO(); });
+    $('agenda-list').innerHTML = prox.length ? prox.map(function (e) {
+      var n = inscritas(e.id).length;
+      return '<div class="ritem"><button class="x" data-del-ev="' + e.id + '">Apagar</button><small>' + curta(e.data) + (e.hora ? ' · ' + esc(e.hora) : '') + ' · ' + esc(e.tipo) + '</small><b>' + esc(e.titulo) + '</b><p>' + (e.local ? esc(e.local) + ' · ' : '') + n + (e.vagas ? ' de ' + e.vagas + ' vagas' : ' confirmadas') + '</p></div>';
+    }).join('') : '<div class="empty-row">Nenhum evento marcado.</div>';
+  }
+  function renderAvisos() {
+    $('avisos-list').innerHTML = DB.avisos.length ? DB.avisos.map(function (a) {
+      return '<div class="ritem"><button class="x" data-del-av="' + a.id + '">Apagar</button><small>' + new Date(a.criado_em).toLocaleDateString('pt-BR') + '</small><b>' + esc(a.titulo) + '</b><p>' + esc(a.texto) + '</p></div>';
+    }).join('') : '<div class="empty-row">Nenhum aviso publicado.</div>';
+  }
+  document.addEventListener('click', async function (e) {
+    var ev = e.target.closest('[data-del-ev]'), avb = e.target.closest('[data-del-av]');
+    if (!ev && !avb) return;
+    var id = (ev || avb).dataset[ev ? 'delEv' : 'delAv'], tabela = ev ? 'eventos' : 'avisos';
+    if (!confirm(ev ? 'Apagar este evento? As inscrições dele também somem.' : 'Apagar este aviso?')) return;
+    try {
+      if (!PP.demo) await PP.api('DELETE', '/rest/v1/' + tabela + '?id=eq.' + id);
+      DB[tabela] = DB[tabela].filter(function (x) { return String(x.id) !== id; });
+      renderAll();
+    } catch (err) { falha(err); }
+  });
+
+  // ---------- Formulários ----------
+  var modal = $('modal'), formAtual = '';
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]'); if (!b) return;
+    formAtual = b.dataset.open;
+    document.querySelectorAll('[data-form]').forEach(function (f) { f.hidden = f.dataset.form !== formAtual; });
+    $('m-ok').hidden = formAtual === 'turma'; $('m-cancel').textContent = formAtual === 'turma' ? 'Entendi' : 'Cancelar';
+    $('m-err').textContent = '';
+    if (formAtual === 'cobranca') {
+      var n = new Date(); $('c-mes').value = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0');
+      $('c-venc').value = iso(new Date(n.getFullYear(), n.getMonth(), 10));
+    }
+    modal.classList.add('on');
+    var first = modal.querySelector('[data-form="' + formAtual + '"] input, [data-form="' + formAtual + '"] textarea'); if (first) first.focus();
+  });
+  function fechar() { modal.classList.remove('on'); $('sheet').reset(); }
+  $('m-cancel').onclick = fechar;
+  modal.addEventListener('click', function (e) { if (e.target === modal) fechar(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { fechar(); fecharPop(); } });
+  $('sheet').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var err = $('m-err'), ok = $('m-ok'); err.textContent = '';
+    try {
+      if (formAtual === 'evento') {
+        var ev = { titulo: $('e-titulo').value.trim(), tipo: $('e-tipo').value, data: $('e-data').value, hora: $('e-hora').value || null, local: $('e-local').value.trim() || null, vagas: parseInt($('e-vagas').value, 10) || null };
+        if (ev.titulo.length < 2) { err.textContent = 'Dê um nome pro evento.'; return; }
+        if (!ev.data) { err.textContent = 'Escolha a data.'; return; }
+        ok.disabled = true;
+        if (PP.demo) ev.id = Date.now(); else ev = (await PP.api('POST', '/rest/v1/eventos', ev, { Prefer: 'return=representation' }))[0];
+        DB.eventos.push(ev); DB.eventos.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+      } else if (formAtual === 'aviso') {
+        var av_ = { titulo: $('a-titulo').value.trim(), texto: $('a-texto').value.trim() };
+        if (av_.titulo.length < 2 || !av_.texto) { err.textContent = 'Preencha título e mensagem.'; return; }
+        ok.disabled = true;
+        if (PP.demo) { av_.id = Date.now(); av_.criado_em = new Date().toISOString(); } else av_ = (await PP.api('POST', '/rest/v1/avisos', av_, { Prefer: 'return=representation' }))[0];
+        DB.avisos.unshift(av_); setRtab('avisos');
+      } else if (formAtual === 'cobranca') {
+        var mes = $('c-mes').value, valor = parseFloat($('c-valor').value.replace(',', '.')), venc = $('c-venc').value, link = $('c-link').value.trim();
+        if (!mes || !(valor >= 0) || !venc) { err.textContent = 'Preencha mês, valor e vencimento.'; return; }
+        if (link && !/^https?:\/\//.test(link)) { err.textContent = 'O link precisa começar com https://'; return; }
+        ok.disabled = true;
+        var criadas = 0;
+        if (PP.demo) {
+          DB.alunas.forEach(function (a) { if (!DB.mens.some(function (m) { return m.aluna_id === a.id && m.referencia === mes + '-01'; })) { DB.mens.push({ id: Date.now() + criadas, aluna_id: a.id, referencia: mes + '-01', valor: valor, vencimento: venc, status: 'pendente', link_pagamento: link }); criadas++; } });
+        } else {
+          criadas = await PP.rpc('gerar_mensalidades', { p_referencia: mes + '-01', p_valor: valor, p_vencimento: venc, p_link: link || null });
+          DB.mens = await PP.api('GET', '/rest/v1/mensalidades?select=*&order=vencimento.desc&limit=3000');
+        }
+        aba = 'pendente';
+        banner(criadas ? criadas + (criadas === 1 ? ' mensalidade criada' : ' mensalidades criadas') : 'Nenhuma mensalidade nova', criadas ? 'Elas já aparecem no app de cada aluna.' : 'Todas as alunas já tinham a cobrança desse mês.');
+      }
+      fechar(); renderAll();
+    } catch (x) { if (x.code === 'sem_sessao' || x.code === 'sem_banco') { fechar(); falha(x); } else err.textContent = 'Não deu pra salvar. ' + (x.message || '').slice(0, 120); }
+    finally { ok.disabled = false; }
+  });
+
+  // ---------- Telas ----------
+  function setView(v) {
+    view = v;
+    document.querySelectorAll('#menu [data-view]').forEach(function (a) { a.classList.toggle('on', a.dataset.view === v); });
+    $('v-home').hidden = v !== 'home'; $('v-cobrancas').hidden = v === 'alunas'; $('v-alunas').hidden = v !== 'alunas';
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-view]'); if (b && DB) { e.preventDefault(); setView(b.dataset.view); } });
+  $('btn-atualizar').onclick = carregar;
+
+  function renderAll() { if (!DB) return; renderTopo(); renderMens(); renderEv(); renderList(); renderAlunas(); renderTurmas(); renderStats(); renderWeek(); renderAgenda(); renderAvisos(); }
+  carregar();
+</script>
+</body>
+</html>
